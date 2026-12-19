@@ -14,6 +14,7 @@ Then open http://localhost:8000
 import os
 import re
 import mimetypes
+from ai_capacity import Busy, shared, gate, stats
 from pathlib import Path
 
 # Ensure .js is served as a JS module MIME (Windows registry often maps it to text/plain).
@@ -50,6 +51,32 @@ FRONTEND_DIR = BUILT_FRONTEND_DIR if BUILT_FRONTEND_DIR.joinpath("index.html").e
 
 app = FastAPI(title="MathVision PRO API", version="0.3.0")
 
+class Admission:
+    """Limit simultaneous bodies before reading large Base64 uploads."""
+    def __init__(self, app):
+        self.app = app
+        self.count = 0
+        self.size = 0
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "POST":
+            return await self.app(scope, receive, send)
+        raw = dict(scope["headers"]).get(b"content-length", b"")
+        size = int(raw) if raw.isdigit() else 25000000
+        if size > 25000000:
+            return await JSONResponse({"error":"Tệp quá lớn. Hãy giảm số trang."}, 413)(scope, receive, send)
+        if self.count >= 20 or self.size+size > 36000000:
+            return await _api_error(Busy(6))(scope, receive, send)
+        self.count += 1
+        self.size += size
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            self.count -= 1
+            self.size -= size
+
+
+app.add_middleware(Admission)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -108,6 +135,11 @@ def _remove_solution_drawings(result: dict | None) -> dict | None:
 
 
 def _api_error(exc):
+    if isinstance(exc, Busy):
+        message = ("AI đã hết hạn mức ngày hoặc chưa được cấp hạn mức. Hãy kiểm tra lại sau."
+                   if exc.daily else "AI đang bận. Yêu cầu có thể thử lại.")
+        return JSONResponse({"error": message, "retry_after": exc.seconds, "daily": exc.daily},
+                            status_code=429, headers={"Retry-After":str(exc.seconds)})
     message = str(exc)
     code = getattr(exc, "code", None)
     if code == 429 or "RESOURCE_EXHAUSTED" in message:
@@ -141,11 +173,13 @@ def _clean_drawings(result, points, problem, reviewed=False):
 
 @app.get("/api/health")
 async def health():
-    return {"ok": True, "gemini": is_configured(), "version": "1.1",
+    return {"ok": True, "gemini": is_configured(), "version": "1.2",
+            "ai": {**stats, "calls": gate.calls, "waiting": len(gate.waiters), "active":gate.active},
             "revision": os.getenv("RENDER_GIT_COMMIT", "")[:12]}
 
 
 @app.post("/api/geometry/parse")
+@shared
 def parse(req: ParseRequest):
     problem = (req.problem or "").strip()
     if not problem:
@@ -177,6 +211,7 @@ def parse(req: ParseRequest):
 
 
 @app.post("/api/graph/grade")
+@shared
 def grade(req: GradeRequest):
     if not req.image:
         return JSONResponse({"error": "Thiếu ảnh bài thi."}, status_code=400)
@@ -193,6 +228,7 @@ def grade(req: GradeRequest):
 
 
 @app.post("/api/solution/grade")
+@shared
 def grade_sol(req: GradeRequest):
     if not req.image:
         return JSONResponse({"error": "Thiếu ảnh bài giải."}, status_code=400)
@@ -209,6 +245,7 @@ def grade_sol(req: GradeRequest):
 
 
 @app.post("/api/ocr")
+@shared
 def ocr(req: OcrRequest):
     images = req.images or ([req.image] if req.image else [])
     if not images:
@@ -228,6 +265,7 @@ def ocr(req: OcrRequest):
 
 
 @app.post("/api/geometry/solve")
+@shared
 def solve(req: SolveRequest):
     problem = (req.problem or "").strip()
     if not problem:
@@ -287,6 +325,7 @@ def solve(req: SolveRequest):
 
 
 @app.post("/api/study/solve")
+@shared
 def solve_study(req: StudySolveRequest):
     problem = (req.problem or "").strip()
     images = req.images or []
@@ -321,6 +360,7 @@ def solve_study(req: StudySolveRequest):
 
 
 @app.post("/api/latex/ocr")
+@shared
 def latex_ocr(req: OcrRequest):
     if not req.image:
         return JSONResponse({"error": "Thiếu ảnh."}, status_code=400)

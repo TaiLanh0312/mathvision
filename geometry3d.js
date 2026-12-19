@@ -768,7 +768,9 @@ async function parseAndBuild() {
     clearCurrentGeometry('Chưa dựng được hình cho đề này. Kiểm tra backend và dữ kiện rồi thử lại.');
     // Scene parsing and solving are separate Gemini calls. Keep the text-only
     // solve path alive when the scene response is malformed or rejected.
-    await solveWithoutFigure(problem, requestId, err.message);
+    if (err.seconds || !navigator.onLine || /hạn mức|chưa sẵn sàng/.test(err.message)) {
+      setStatus(err.message, 'warn');
+    } else await solveWithoutFigure(problem, requestId, err.message);
   } finally { if (requestId === geometryRequestId) busy(false); }
 }
 

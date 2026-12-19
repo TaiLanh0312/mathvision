@@ -9,6 +9,7 @@ import json
 import re
 import unicodedata
 import json5
+from ai_capacity import gate
 from functools import lru_cache
 
 import base64
@@ -201,7 +202,8 @@ def _generate_json_with_retry(client, model: str, contents, config):
         types.Content(role="user", parts=[types.Part(text=str(contents))])
     ]
     for attempt in range(2):
-        response = client.models.generate_content(model=model, contents=conversation, config=config)
+        response = gate.generate(lambda: client.models.generate_content(
+            model=model, contents=conversation, config=config))
         raw = response.text or ""
         try:
             return _extract_json(raw)

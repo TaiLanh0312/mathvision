@@ -15,11 +15,13 @@
       let data;
       try { data = JSON.parse(raw); } catch {}
       const msg = String(data?.error || '');
-      if (res.status === 429 || /RESOURCE_EXHAUSTED|quota|429/.test(msg))
-        throw Error('AI đã chạm giới hạn sử dụng. Hãy thử lại sau ' + (Number(data?.retry_after) || 60) + ' giây.');
-      if ([502,503,504].includes(res.status) && !data)
-        throw Error('Máy chủ tạm bận. Hãy thử lại sau ít phút.');
-      if (!data) throw Error('Máy chủ trả về dữ liệu không đọc được. Hãy thử lại.');
+      if (res.status === 429) {
+        if (data?.daily) throw Error(data.error);
+        const seconds = Math.ceil(Number(data?.retry_after) || 60);
+        throw Object.assign(Error('AI đang bận. Hãy thử lại sau ' + seconds + ' giây.'), {seconds});
+      }
+      if (!data || [502,503,504].includes(res.status) && !data.error)
+        throw Object.assign(Error('Máy chủ chưa sẵn sàng.'), {warming:true});
       if (data.source === 'mock') throw Error('Máy chủ chưa bật AI. Không có kết quả thật cho ảnh này.');
       if (res.status >= 500 && !res.ok) throw Error(/API_KEY|PERMISSION_DENIED|403/.test(msg)
         ? 'Máy chủ cần kiểm tra khóa và quyền truy cập AI.' : 'Dịch vụ AI chưa phản hồi được. Hãy thử lại.');
@@ -30,35 +32,61 @@
       throw e;
     } finally { clearTimeout(timer); }
   }
+  const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
   function wake() {
     if (checking) return checking;
+    const end=Date.now()+110000;
     status('Đang kết nối…');
     checking = (async()=>{
-      for (let i=0;i<2;i++) {
+      for (let attempt=0;Date.now()<end;attempt++) {
         try {
-          const res = await request(base+'/api/health',{cache:'no-store'},45000);
-          const data = await res.json();
+          const res=await request(base+'/api/health',{cache:'no-store'},Math.min(15000,end-Date.now()));
+          const data=await res.json();
           if (!res.ok || !data.ok) throw Error('Máy chủ chưa sẵn sàng.');
           readyAt=Date.now();
-          status(data.gemini?'Đã kết nối':'AI chưa bật', data.gemini?'#047857':'#b45309');
+          status(data.gemini?'Đã kết nối':'AI chưa bật',data.gemini?'#047857':'#b45309');
           return;
         } catch(e) {
-          if (i) { status('Thử kết nối lại','#b45309'); throw e; }
-          status('Đang thử lại…');
+          if(!navigator.onLine) break;
+          status('Đang khởi động…');
+          await wait(Math.min(8000,1500*2**attempt,Math.max(0,end-Date.now())));
         }
       }
+      status('Kết nối lại','#b45309');
+      throw Error('Máy chủ chưa sẵn sàng. Chạm Kết nối lại để thử tiếp.');
     })().finally(()=>{checking=null;});
     return checking;
   }
   window.mvRequest=async(url,options)=>{
     if (!navigator.onLine) throw Error('Thiết bị đang ngoại tuyến. Hãy bật mạng rồi thử lại.');
     if (Date.now()-readyAt>240000) await wake();
-    try {
-      const response=await request(url,options,url.includes('/geometry/')?290000:190000);
-      readyAt=Date.now();
-      status('Đã kết nối','#047857');
-      return response;
-    } catch(e) {readyAt=0; status('Kiểm tra kết nối','#b45309'); throw e;}
+    for(let attempt=0;attempt<2;attempt++){
+      const slow=setTimeout(()=>status('Đang chờ AI…'),6000);
+      try {
+        const response=await request(url,options,url.includes('/geometry/')?285000:185000);
+        readyAt=Date.now();
+        status('Đã kết nối','#047857');
+        return response;
+      } catch(e) {
+        clearTimeout(slow);
+        if(!attempt && e.seconds>0 && e.seconds<=65){
+          const until=Date.now()+e.seconds*1000+Math.random()*1500;
+          while(Date.now()<until){
+            status('Thử lại sau '+Math.ceil((until-Date.now())/1000)+'s','#b45309');
+            await wait(1000);
+          }
+          continue;
+        }
+        if(!attempt && e.warming){
+          readyAt=0;
+          await wake();
+          continue;
+        }
+        if(!e.seconds) readyAt=0;
+        status(e.seconds?'AI đang bận':'Kiểm tra kết nối','#b45309');
+        throw e;
+      } finally { clearTimeout(slow); }
+    }
   };
   window.mvPost=async(path,data)=>{
     const res=await window.mvRequest(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});

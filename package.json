@@ -4,7 +4,7 @@
   "private": true,
   "description": "Android wrapper for the MathVision geometry app",
   "scripts": {
-    "test": "node --test tests/geometry.test.mjs tests/offline.test.mjs",
+    "test": "node --test tests/geometry.test.mjs tests/offline.test.mjs tests/network.test.mjs",
     "copy:web": "node scripts/copy-mobile-web.mjs",
     "build:web": "npm run copy:web && tailwindcss -i styles/app.css -o www/assets/app.css --minify",
     "android:sync": "npm run build:web && cap sync android",
