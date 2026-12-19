@@ -1,0 +1,72 @@
+body{--ink:#142d44;--accent:#096d71;color:var(--ink);background:#f2f6f7}
+body .app-bg:before{display:none}
+body aside.glass{background:#102d40;color:white;overflow-y:auto}
+aside.glass :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600,.nav-link){color:#e0edf3}
+aside.glass :is(.text-slate-500,.text-slate-400,.nav-sub){color:#a5c4d1}
+aside.glass .nav-link.is-active,aside.glass button:hover{background:#20485b;color:white}
+aside.glass .nav-icon{background:#254558;color:#92e4da}
+aside.glass .nav-link.is-active .nav-icon{background:#0b8984}
+header.glass{background:#fff}
+body main .rounded-2xl.bg-white,.sheet{box-shadow:0 4px 16px #17334d07;border:1px solid #dbe6eb;border-radius:16px}
+body :is(#build3d,#studySolve,#camGrade,#latexPick,#loginSubmit,#newLesson){background:linear-gradient(115deg,#096d71,#108883);color:white}
+#connection{font-size:11px;font-weight:600;background:#eef7f6;border-radius:20px;padding:6px 9px}
+#dock{display:none}
+#tab-exam{max-width:1280px;margin:auto;color:var(--ink);font-size:14px}
+#tab-exam [hidden]{display:none!important}
+.exam-grid{display:grid;grid-template-columns:minmax(300px,2fr) minmax(0,3fr);gap:18px}
+.exam-grid>*{min-width:0}
+.sheet,#output{background:white;padding:20px;margin-bottom:16px}
+.exam-head,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.exam-head{justify-content:space-between;background:#143950;color:white;padding:20px;border-radius:16px}
+.exam-head small{letter-spacing:.15em;color:#95e0d6;font-weight:700}
+.exam-head h2{font-size:24px;font-weight:750}
+.exam-head p{color:#d6e8ed}
+#tab-exam h3{font-size:17px;font-weight:700;margin-right:auto}
+#tab-exam label{font-weight:600;display:block;margin:12px 0;font-size:13px}
+#tab-exam :is(input,textarea,select){display:block;background:#f7fafb;border:1px solid #cbdbe1;border-radius:10px;padding:10px;width:100%;min-width:0;font-size:15px;font-weight:400;margin-top:5px;color:#152f45}
+#tab-exam :focus-visible{outline:2px solid #10918e}
+#tab-exam button{padding:10px 13px;background:#eff5f7;border-radius:10px;font-weight:650;font-size:13px;min-height:42px}
+#tab-exam button:hover{filter:brightness(.95)}
+#tab-exam button:disabled{opacity:.5}
+#tab-exam button.primary,#tab-exam button.current{background:var(--accent);color:white}
+#tab-exam .exam-head button{background:#9aeee0;color:#11384a}
+.sheet p,.drop small{display:block;font-size:12px;color:#536979;line-height:1.55;margin:8px 0}
+#tab-exam .drop{padding:16px;cursor:pointer;text-align:center;border:1px dashed #209691;background:#effaf7;border-radius:14px;color:#096d71}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#questions{display:grid;gap:6px;margin:12px 0;max-height:290px;overflow:auto}
+#questions button{overflow:hidden;text-overflow:ellipsis;text-align:left;white-space:nowrap}
+#page{flex:1}
+#paper{position:relative;touch-action:none;cursor:crosshair}
+#pageImage{width:100%;border:1px solid #cadbe1}
+#region{position:absolute;pointer-events:none;background:#0d94882b;border:2px solid teal}
+#examMessage{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#123749;color:white;padding:13px 18px;z-index:51;width:min(90%,480px);border-radius:12px;box-shadow:0 5px 25px #0002}
+#output{max-width:850px;margin:auto;line-height:1.7;overflow-wrap:anywhere}
+#output h2{text-align:center;font-weight:750;font-size:21px}
+#output section{margin:18px 0;break-inside:avoid;white-space:pre-wrap}
+#output img,#editor img{max-height:420px;max-width:100%;object-fit:contain;margin:10px 0}
+#output .key{break-before:page;border-top:1px dashed #bbb;padding-top:18px}
+#editor .tools{margin-top:14px}
+#tab-exam .katex-display{overflow-x:auto}
+@media(max-width:1023px){
+#dock{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #dce6e9;z-index:25;padding:6px 3px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px #13334908}
+#dock button{flex:1;font-size:11px;font-weight:600;padding:5px 0;border-radius:12px}
+#dock svg{width:21px;height:21px;margin:0 auto 3px}
+#dock .is-active{background:#e0f6f2;color:#066d68}
+body main{padding:12px 12px calc(100px + env(safe-area-inset-bottom))!important;overflow-x:hidden}
+body header.glass{padding:0 10px;gap:5px}
+body header>div:first-child{min-width:0;gap:5px}
+body header>div:last-child{flex-shrink:0}
+#pageSub,#newLesson{display:none}
+#pageTitle{font-size:15px}
+.exam-grid{display:block}
+.sheet{padding:15px}
+body main :is(.grid,.flex)>*{min-width:0}
+#tab-grader #gradeProblem{min-width:0;width:100%}
+body main :is(input,textarea,select){font-size:16px}
+#tab-studio .quick-angle{padding:7px}
+}
+@media print{
+body,body>div,body main,body main>section#tab-exam{display:block!important;height:auto!important;overflow:visible!important;padding:0!important;background:white!important;animation:none!important}
+body :is(aside,header,#dock,#examMessage,.exam-head,.exam-grid,.tools,.tab-panel:not(#tab-exam)){display:none!important}
+#output{padding:0}
+}

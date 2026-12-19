@@ -15,8 +15,9 @@
 
   /* ---------- Tab routing ---------- */
   const TABS = {
+    exam: { title: 'Tạo đề', sub: 'Ngân hàng câu hỏi và đề kiểm tra' },
     studio: {
-      title: 'Smart 3D Geometry Studio',
+      title: 'Hình học 2D / 3D',
       sub: 'Dựng và tương tác hình học 2D / 3D',
     },
     study: {
@@ -24,11 +25,11 @@
       sub: 'Chụp đề, giải bằng AI và đối chiếu tìm kiếm web',
     },
     grader: {
-      title: 'AI Grader',
+      title: 'Chấm bài',
       sub: 'Chấm đồ thị & bài giải tự luận mọi dạng bằng AI Vision',
     },
     latex: {
-      title: 'Snap to LaTeX',
+      title: 'Ảnh sang LaTeX',
       sub: 'Số hóa đề bài & công thức toán học thành mã LaTeX',
     },
   };
@@ -63,6 +64,7 @@
       }
     }
 
+    document.querySelector('main').scrollTop = 0;
     pageTitle.textContent = TABS[tab].title;
     pageSub.textContent = TABS[tab].sub;
     window.dispatchEvent(new CustomEvent('mathvision:tab', { detail: tab }));
@@ -130,7 +132,7 @@
     });
   }
 
-  /* ---------- Drag & drop zone (Snap to LaTeX) ---------- */
+  /* ---------- Drag & drop zone (Ảnh sang LaTeX) ---------- */
   const dropzone = $('#dropzone');
   const fileInput = $('#fileInput');
   const dropLabel = $('#dropLabel');
@@ -206,7 +208,7 @@
     const orig = btn ? btn.innerHTML : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Đang đọc đề…'; }
     try {
-      const res = await fetch(`${apiBase()}/api/ocr`, {
+      const res = await window.mvRequest(`${apiBase()}/api/ocr`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ images }),
       });
@@ -342,13 +344,17 @@
 
   async function solveStudy({ images = [] } = {}) {
     const problem = studyInput?.value?.trim() || '';
+    if (studySolveBtn.disabled) return;
     if (!problem && !images.length) {
       studyInput?.focus();
       alert('Nhập đề hoặc chụp/quét ảnh trước nhé.');
       return;
     }
+    currentStudyResult = null;
     const oldText = studySolveBtn.innerHTML;
     studySolveBtn.disabled = true;
+    studyCameraBtn.disabled = true;
+    $('#clearStudy').disabled = true;
     studySolveBtn.textContent = 'AI đang giải…';
     studyPanel.classList.remove('hidden');
     $('#studyAnswerTitle').textContent = 'Đang đọc và giải đề…';
@@ -357,24 +363,38 @@
     $('#studyAnswerFinal').textContent = '';
     $('#studyAnswerNotes').textContent = '';
     try {
-      const response = await fetch(`${apiBase()}/api/study/solve`, {
+      const local = !images.length && ['math','auto'].includes(studySubject.value) && window.localMath(problem);
+      if(local){
+        renderStudyAnswer(local);
+        $('#studyAnswerStatus').textContent='Đã tính trực tiếp trên thiết bị.';
+        return;
+      }
+      const response = await window.mvRequest(`${apiBase()}/api/study/solve`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ problem, subject: studySubject?.value || 'auto', images }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.error || `HTTP ${response.status}`);
+      pendingStudyImages = [];
       renderStudyAnswer(data);
       $('#studyAnswerStatus').textContent = `${data.subject || 'AI'} · Lời giải từng bước. Muốn đối chiếu nguồn thì bấm “Tra cứu trên Google”.`;
     } catch (error) {
-      $('#studyAnswerTitle').textContent = 'Chưa giải được đề';
+      $('#studyAnswerTitle').textContent = images.length ? 'Đã giữ ảnh để thử lại' : 'Chưa giải được đề';
       $('#studyAnswerStatus').textContent = error.message || 'Có lỗi kết nối.';
     } finally {
       studySolveBtn.disabled = false;
+      studyCameraBtn.disabled = false;
+      $('#clearStudy').disabled = false;
       studySolveBtn.innerHTML = oldText;
-      pendingStudyImages = [];
+
     }
   }
 
+  $('#clearStudy').onclick = () => {
+    pendingStudyImages = []; studyInput.value = ''; currentStudyResult = null;
+    studyPanel.classList.add('hidden');
+  };
+  window.renderExamMath = renderMathInto;
   studySolveBtn?.addEventListener('click', () => solveStudy({ images: pendingStudyImages, openWeb: false }));
   $('#studyGood')?.addEventListener('click', () => {
     studyFeedbackRating = 'accepted';
@@ -440,6 +460,7 @@
     if (!openStudyGoogle(studyInput?.value?.trim() || '')) alert('Nhập đề bài trước khi tìm Google.');
   });
   studyCameraBtn?.addEventListener('click', async () => {
+    if(studyInput.value.trim() && !confirm('Gửi cả nội dung đang có cùng ảnh mới? Nếu đây là đề khác, hãy xóa đề trước.'))return;
     const scanner = window.MathVisionScanner || window.Capacitor?.Plugins?.DocumentScanner;
     if (!window.Capacitor?.isNativePlatform?.() || !scanner?.scan) {
       studyImageFile?.click();
@@ -544,7 +565,7 @@
     const suggested = problem.split('\n')[0].slice(0, 60);
     let title = (prompt('Tên giáo án:', suggested) || '').trim() || suggested || 'Giáo án';
     title = title.slice(0, 200);                 // khớp giới hạn CHECK ở DB
-    try { await Store.save(title, problem); return true; }
+    try { if (!await Store.save(title, problem)) throw Error('Không đủ bộ nhớ để lưu giáo án.'); return true; }
     catch (e) { alert('Không lưu được: ' + (e.message || e)); return false; }
   }
   const saveBtn = $('#saveLesson');

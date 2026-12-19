@@ -137,6 +137,16 @@ def _extract_json(text: str) -> dict:
                     break
         t = t[start:end] if end is not None else t[start:]
 
+    # Commands such as \frac and \theta also happen to start with legal JSON
+    # escapes (\f, \t). Protect known commands before strict decoding succeeds
+    # with silently corrupted text. Already escaped backslashes stay intact.
+    latex_commands = {
+        "frac", "bar", "theta", "neq", "rho", "nu", "tan", "times", "text",
+        "right", "begin", "binom", "beta", "boxed", "forall", "nabla", "not",
+        "rightarrow", "rangle", "triangle", "tau", "tilde", "tag", "rm",
+    }
+    t = re.sub(r'\\\\|\\([A-Za-z]+)',
+               lambda m: "\\" + m.group(0) if m.group(1) in latex_commands else m.group(0), t)
     try:
         result = json.loads(t)
     except json.JSONDecodeError as strict_error:

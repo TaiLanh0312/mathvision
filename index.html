@@ -136,6 +136,7 @@
             <span class="nav-sub text-xs font-normal text-slate-400">Số hóa đề &amp; công thức</span>
           </span>
         </button>
+        <button data-tab="exam" class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium"><span class="nav-icon grid h-9 w-9 place-items-center rounded-lg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg></span>Tạo đề</button>
       </nav>
 
       <!-- Sample library -->
@@ -185,9 +186,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-600 ring-1 ring-emerald-100 sm:flex">
-            <span class="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-emerald-500"></span> Oxyz Ready
-          </span>
+          <button id="connection">Kết nối</button>
           <button id="saveLesson" class="hidden rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:-translate-y-px hover:border-slate-300 hover:shadow sm:inline-flex items-center gap-2">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-6 0v4"/><rect width="18" height="11" x="3" y="11" rx="2"/></svg>
             Lưu giáo án
@@ -401,13 +400,13 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
               <div class="mt-3 grid grid-cols-2 gap-2">
                 <button id="studyCamera" class="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100">Chụp/quét đề</button>
                 <input id="studyImageFile" type="file" accept="image/*" capture="environment" class="sr-only" />
-                <button id="studySolve" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-3 py-2.5 text-sm font-semibold text-white shadow-lift hover:brightness-105">Giải AI + tìm web</button>
-                <button id="studyGoogle" class="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Chỉ tìm trên Google</button>
+                <button id="studySolve" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-3 py-2.5 text-sm font-semibold text-white shadow-lift hover:brightness-105">Giải bài</button>
+                <button id="clearStudy" class="col-span-2 text-sm">Xóa đề và ảnh</button><button id="studyGoogle" class="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Chỉ tìm trên Google</button>
               </div>
             </div>
             <section id="studyAnswer" class="min-h-64 rounded-2xl border border-slate-200 bg-white p-5 shadow-soft sm:p-6" aria-live="polite">
               <h2 id="studyAnswerTitle" class="font-semibold text-slate-800">Lời giải sẽ hiển thị tại đây</h2>
-              <div id="studyAnswerStatus" class="mt-1 text-xs text-slate-500">Nhập hoặc chụp đề rồi chọn “Giải AI + tìm web”.</div>
+              <div id="studyAnswerStatus" class="mt-1 text-xs text-slate-500">Nhập hoặc chụp đề rồi chọn “Giải bài”.</div>
               <div id="studyAnswerSteps" class="mt-3 space-y-3 text-sm leading-relaxed text-slate-700"></div>
               <div id="studyAnswerFinal" class="mt-3 border-t border-slate-100 pt-3 text-sm font-semibold text-slate-800"></div>
               <div id="studyAnswerNotes" class="mt-2 text-xs text-amber-800"></div>
@@ -646,7 +645,9 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
           </div>
         </section>
 
+        <!-- EXAM -->
       </main>
+      <nav id="dock" aria-label="Công cụ"></nav>
     </div>
   </div>
 
@@ -732,7 +733,20 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
   <script src="vendor/supabase.js"></script>
   <script src="auth.js"></script>
 
+  <link rel="stylesheet" href="studio.css">
+  <script>
+  document.querySelectorAll('aside [data-tab]').forEach((b,i)=>{
+    const item=document.createElement('button');
+    item.className='nav-link'; item.dataset.tab=b.dataset.tab;
+    item.append(b.querySelector('svg').cloneNode(true),['Dựng hình','Giải bài','Chấm bài','LaTeX','Tạo đề'][i]);
+    document.querySelector('#dock').append(item);
+  });
+  </script>
+  <script src="vendor/math.js" defer></script>
+  <script src="local-math.js"></script>
+  <script src="network.js"></script>
   <script src="app.js"></script>
+  <script src="exam.js" defer></script>
   <script src="grader.js"></script>
   <script src="latex.js"></script>
   <script type="module" src="mobile-bridge.js"></script>

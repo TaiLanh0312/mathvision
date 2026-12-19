@@ -1,0 +1,41 @@
+<section id="tab-exam" class="tab-panel" role="tabpanel" aria-label="Tạo đề">
+<div class="exam-head"><div><small>THƯ VIỆN CÂU HỎI</small><h2>Soạn đề kiểm tra</h2><p id="summary"></p></div><button class="primary" id="preview">Xem đề →</button></div>
+<div class="exam-grid">
+<div>
+<div class="sheet">
+<h3>Thông tin đề</h3>
+<label>Tên đề<input id="examTitle" value="Bài kiểm tra"></label>
+<div class="pair"><label>Môn học<select id="examSubject"></select></label><label>Lớp<input id="gradeLevel" placeholder="Ví dụ 10A"></label></div>
+<div class="pair"><label>Thời gian (phút)<input type="number" min="1" id="duration" value="45"></label><label>Mã đề<input id="examCode" value="101"></label></div>
+</div>
+<div class="sheet">
+<h3>Tài liệu tham khảo</h3>
+<label class="drop">＋ Chọn tài liệu hoặc ảnh<input hidden id="reference" type="file" multiple accept="image/*,.txt,.docx,.pdf,.json"><small>PDF · Word (.docx) · TXT · Ảnh · Đề JSON</small></label>
+<div id="pagebox" hidden>
+<div class="tools"><button id="prevPage">←</button><select id="page"></select><button id="nextPage">→</button></div>
+<p>Kéo trên trang để khoanh vùng câu hỏi.</p>
+<div id="paper"><canvas id="pageImage"></canvas><div id="region" hidden></div></div>
+<div class="tools"><button id="clip">Cắt vào câu mới</button><button id="ocrRegion">Đọc chữ bằng AI</button><button id="resetClip">Cả trang</button></div>
+</div>
+<label>Văn bản nguồn<textarea rows="5" id="sourceText" placeholder="Dán đề có Câu 1, Câu 2… hoặc nhập tài liệu nền"></textarea></label>
+<div class="tools"><button id="split">Tách câu tự động</button><button id="selection">Lấy phần bôi đen</button><button id="clearSource">Xóa nguồn</button></div>
+</div>
+<div class="sheet"><h3>Soạn câu mới bằng AI</h3>
+<label>Chủ đề hoặc yêu cầu<textarea id="topic" rows="2" placeholder="Ví dụ, phương trình bậc hai có hai nghiệm nguyên"></textarea></label>
+<div class="pair"><label>Số câu<input id="count" type="number" min="1" max="15" value="5"></label><label>Mức độ<select id="level"><option>Nhận biết</option><option>Thông hiểu</option><option>Vận dụng</option><option>Nâng cao</option><option>Phối hợp</option></select></label></div>
+<label>Dạng câu<select id="kind"><option>Trắc nghiệm</option><option>Đúng / Sai</option><option>Trả lời ngắn</option><option>Tự luận</option><option>Phối hợp</option></select></label>
+<p>AI nhận yêu cầu và văn bản nguồn khi bạn bấm tạo. Hãy rà soát đáp án trước khi in.</p>
+<button class="primary" id="generate">Tạo câu từ nội dung trên</button></div>
+</div>
+<div>
+<div class="sheet"><div class="tools"><h3>Danh sách câu</h3><button class="primary" id="addQ">＋ Thêm câu</button></div>
+<div id="questions"></div>
+<div class="tools"><button id="mix">Trộn câu và lựa chọn</button><button id="reroll">Đổi tham số</button><button id="undoExam">Hoàn tác</button></div>
+<div class="tools"><button id="backup">Lưu đề JSON</button><button id="blank">Tạo đề trống</button></div>
+<p id="saveState"></p></div>
+<div class="sheet" id="editor"></div>
+</div>
+</div>
+<div id="examMessage" role="status" hidden></div>
+<div id="examView" hidden><div class="tools"><button id="backEdit">← Soạn đề</button><button id="toggleKey">Hiện đáp án</button><button id="copyExam">Sao chép</button><button class="primary" id="printExam">In / PDF</button></div><article id="output"></article></div>
+</section>

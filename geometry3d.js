@@ -673,7 +673,7 @@ function clearStatus() { const el = document.getElementById('buildStatus'); el &
 async function solveWithoutFigure(problem, requestId, sceneError) {
   renderSolution([{ title: 'Đang thử giải riêng', body: 'AI không dựng được hình ở lượt đầu; đang gửi đề sang luồng giải độc lập.' }]);
   try {
-    const res = await fetch(`${apiBase()}/api/geometry/solve`, {
+    const res = await window.mvRequest(`${apiBase()}/api/geometry/solve`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ problem, text_only: true }),
     });
@@ -730,7 +730,7 @@ async function parseAndBuild() {
   const requestId = ++geometryRequestId;
   lastProblem = problem;
 
-  // 1) KERNEL NỘI BỘ — tức thì, toạ độ CHÍNH XÁC (không phụ thuộc AI).
+  // 1) KERNEL NỘI BỘ — các dạng và câu hỏi đã hỗ trợ.
   const t0 = performance.now();
   let solved = null;
   try { solved = solveProblem(problem); } catch (e) { solved = { ok: false, reason: e.message }; }
@@ -738,7 +738,10 @@ async function parseAndBuild() {
   if (solved && solved.ok) {
     buildFromSpec(solved.spec);
     const ms = Math.max(1, Math.round(performance.now() - t0));
-    setStatus(`⚡ Dựng chính xác bằng kernel nội bộ · ${ms}ms. Lời giải chuẩn ở panel phải — bấm "✨ Giải kỹ (AI)" nếu muốn chi tiết hơn.`, 'ok');
+    const schematic = solved.spec.assumptions?.length > 0;
+    setStatus(schematic
+      ? `Đã dựng sơ đồ minh họa · ${ms}ms. Hình còn giả định; xem mục giả định và bấm "Giải kỹ (AI)" để kiểm tra đề.`
+      : `⚡ Đã dựng bằng kernel nội bộ · ${ms}ms. Xem các bước ở panel phải; bấm "Giải kỹ (AI)" để giải chi tiết.`, schematic ? 'warn' : 'ok');
     return;
   }
 
@@ -747,7 +750,7 @@ async function parseAndBuild() {
   setStatus('Hình chưa có mẫu kernel — AI đang phân tích (có thể chậm vài giây)…', 'info');
   busy(true);
   try {
-    const res = await fetch(`${apiBase()}/api/geometry/parse`, {
+    const res = await window.mvRequest(`${apiBase()}/api/geometry/parse`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ problem }),
     });
@@ -776,7 +779,7 @@ async function fetchDetailedSolution(problem, requestId) {
     ? baseSpec.construction : deriveConstruction(baseSpec);
   el.innerHTML = '<li class="animate-pulse text-xs text-slate-400">AI đang giải; một lượt kiểm tra độc lập sẽ soát đủ các ý và phép tính…</li>';
   try {
-    const res = await fetch(`${apiBase()}/api/geometry/solve`, {
+    const res = await window.mvRequest(`${apiBase()}/api/geometry/solve`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ problem, points: baseSpec.points, constraints: baseSpec.constraints || [] }),
     });

@@ -56,8 +56,8 @@ def _latex_to_plain(s: str) -> str:
     s = s.replace("\\left", "").replace("\\right", "")
     s = s.replace("\\cdot", "*").replace("\\times", "*").replace("\\div", "/")
     s = s.replace("\\pi", "pi").replace("\\infty", "oo")
-    s = s.replace("\\le", "<=").replace("\\leq", "<=")
-    s = s.replace("\\ge", ">=").replace("\\geq", ">=")
+    s = re.sub(r"\\leq?\b", "<=", s)
+    s = re.sub(r"\\geq?\b", ">=", s)
     s = s.replace("\\neq", "!=")
     # \frac{a}{b} -> ((a)/(b))  (lặp để lồng nhau)
     for _ in range(6):
@@ -117,12 +117,15 @@ def _var_of(*exprs) -> "sp.Symbol":
     return sorted(syms, key=lambda s: s.name)[0]
 
 
-def _parse(expr_str: str):
+def _parse(expr_str: str, *, evaluate: bool = True):
     expr_str = _normalize(expr_str)
-    if not expr_str:
-        raise ValueError("empty")
+    # Only accept the arithmetic grammar handled by the symbolic engine.
+    if (not re.fullmatch(r"[a-zA-Z0-9+*/^().\s-]{1,512}", expr_str)
+            or re.search(r"(?<!\d)\.(?!\d)|[A-Za-z)]\.", expr_str)
+            or any(name.lower() not in _ALLOWED_ALPHA for name in re.findall(r"[a-zA-Z]+", expr_str))):
+        raise ValueError("Unsupported expression")
     local = {"e": sp.E, "E": sp.E, "pi": sp.pi, "oo": sp.oo, "I": sp.I}
-    return parse_expr(expr_str, transformations=_TRANSFORMS, local_dict=local, evaluate=True)
+    return parse_expr(expr_str, transformations=_TRANSFORMS, local_dict=local, evaluate=evaluate)
 
 
 def _tex(e) -> str:
@@ -152,21 +155,44 @@ def _solve_equation(body: str) -> dict | None:
     if "=" not in body:
         return None
     lhs_s, rhs_s = body.split("=", 1)
-    lhs, rhs = _parse(lhs_s), _parse(rhs_s)
+    # Preserve denominators/radicals until the domain has been determined.
+    # Otherwise x/x simplifies to 1 and its exclusion x != 0 is lost.
+    lhs, rhs = _parse(lhs_s, evaluate=False), _parse(rhs_s, evaluate=False)
+    if len(lhs.free_symbols | rhs.free_symbols) > 1:
+        return None  # Parameter-dependent cases need assumptions not supplied here.
     var = _var_of(lhs, rhs)
     vt = _tex(var)
+    from sympy.calculus.util import continuous_domain
+    domain = continuous_domain(lhs, var, sp.S.Reals).intersect(
+        continuous_domain(rhs, var, sp.S.Reals))
     expr = sp.expand(lhs - rhs)
     steps = [_step("Đưa về một vế",
                    rf"Phương trình: \({_tex(lhs)} = {_tex(rhs)}\)" + "\n" +
                    rf"Chuyển vế: \({_tex(expr)} = 0\)")]
 
+    solution_set = sp.solveset(expr, var, domain=domain)
+    if solution_set.has(sp.ConditionSet):
+        return None
+    recognized = rf"\({_tex(lhs)} = {_tex(rhs)}\)"
+    if domain != sp.S.Reals:
+        steps.append(_step("Điều kiện xác định", rf"\({vt} \in {_tex(domain)}\)"))
+    if solution_set == sp.S.EmptySet:
+        answer = "Vô nghiệm (trên ℝ)"
+        steps.append(_step("Kết luận", answer))
+        return _pack("Giải phương trình", recognized, steps, answer)
+    if not isinstance(solution_set, sp.FiniteSet):
+        answer = rf"\({vt} \in {_tex(solution_set)}\)"
+        steps.append(_step("Tập nghiệm", answer))
+        return _pack("Giải phương trình", recognized, steps, answer)
+
+    # The set solver is authoritative; the branches below explain finite roots.
+    sols = list(solution_set)
     poly = sp.Poly(expr, var) if expr.free_symbols == {var} and expr.is_polynomial(var) else None
     if poly is not None and poly.degree() == 1:
         a, b = poly.all_coeffs()
         root = sp.simplify(-b / a)
         steps.append(_step("Giải phương trình bậc nhất",
                            rf"\({_tex(a)}{vt} + {_tex(b)} = 0 \Rightarrow {vt} = {_tex(root)}\)"))
-        sols = [root]
     elif poly is not None and poly.degree() == 2:
         a, b, c = poly.all_coeffs()
         disc = sp.simplify(b**2 - 4*a*c)
@@ -174,47 +200,27 @@ def _solve_equation(body: str) -> dict | None:
                            rf"\(a = {_tex(a)},\ b = {_tex(b)},\ c = {_tex(c)}\)"))
         steps.append(_step("Tính biệt thức Δ",
                            rf"\(\Delta = b^2 - 4ac = {_tex(disc)}\)"))
-        dnum = sp.N(disc)
         if disc == 0:
             r = sp.simplify(-b / (2*a))
             steps.append(_step("Δ = 0 ⇒ nghiệm kép",
                                rf"\({vt} = -\dfrac{{b}}{{2a}} = {_tex(r)}\)"))
-            sols = [r]
-        elif dnum.is_real and dnum < 0:
-            sols = sp.solve(sp.Eq(expr, 0), var)
-            steps.append(_step("Δ < 0",
-                               "Phương trình vô nghiệm trên tập số thực."
-                               + (" Nghiệm phức: " + ", ".join(L(s) for s in sols) if sols else "")))
         else:
             r1 = sp.simplify((-b + sp.sqrt(disc)) / (2*a))
             r2 = sp.simplify((-b - sp.sqrt(disc)) / (2*a))
             steps.append(_step("Δ > 0 ⇒ hai nghiệm phân biệt",
                                rf"\({vt} = \dfrac{{-b \pm \sqrt{{\Delta}}}}{{2a}}\)" + "\n"
                                + rf"\({vt}_1 = {_tex(r1)}\)" + "\n" + rf"\({vt}_2 = {_tex(r2)}\)"))
-            sols = [r1, r2]
     else:
         factored = sp.factor(expr)
         if factored != expr:
             steps.append(_step("Phân tích thành nhân tử", rf"\({_tex(factored)} = 0\)"))
-        sols = sp.solve(sp.Eq(expr, 0), var, dict=False)
-        if not isinstance(sols, (list, tuple)):
-            sols = [sols]
         steps.append(_step("Nghiệm", "Giải ra: " +
                            (", ".join(rf"\({vt} = {_tex(s)}\)" for s in sols) if sols else "vô nghiệm")))
 
     # Xác minh bằng cách thế lại (đặc trưng của kernel: luôn kiểm chứng)
-    checked = []
-    for s in sols:
-        try:
-            if sp.simplify(expr.subs(var, s)) == 0:
-                checked.append(s)
-        except Exception:
-            checked.append(s)
-    if checked and len(checked) != len(sols):
-        steps.append(_step("Thử lại nghiệm",
-                           "Sau khi thế lại, nghiệm hợp lệ: " +
-                           ", ".join(rf"\({vt} = {_tex(s)}\)" for s in checked)))
-        sols = checked
+    for root in sols:
+        if sp.simplify((lhs - rhs).subs(var, root)) != 0:
+            return None  # Do not present a candidate that cannot be checked.
 
     answer = ("Vô nghiệm (trên ℝ)" if not sols
               else "; ".join(rf"\({vt} = {_tex(s)}\)" for s in sols))
@@ -279,18 +285,37 @@ def _integral(body: str, definite=None) -> dict | None:
     return _pack("Tìm nguyên hàm", rf"\(\int {_tex(expr)}\,d{vt}\)", steps, rf"\({_tex(F)} + C\)")
 
 
-def _limit(body: str, point: str, direction: str = "+-") -> dict | None:
+def _limit(body: str, point: str, direction: str = "+-", variable: str = "x") -> dict | None:
     expr = _parse(body)
-    var = _var_of(expr)
+    var = sp.Symbol(variable)
+    if expr.free_symbols - {var}:
+        return None
     vt = _tex(var)
     p = _parse(point)
-    try:
-        lim = sp.limit(expr, var, p, direction if direction in ("+", "-") else "+")
-    except Exception:
-        lim = sp.limit(expr, var, p)
-    lt = rf"\lim_{{{vt} \to {_tex(p)}}} {_tex(expr)}"
-    steps = [_step("Biểu thức", rf"\({lt}\)"),
-             _step("Kết quả", rf"\(= {_tex(lim)}\)")]
+    target = _tex(p) + (rf"^{{{direction}}}" if direction in ("+", "-") and p.is_finite else "")
+    lt = rf"\lim_{{{vt} \to {target}}} {_tex(expr)}"
+    steps = [_step("Biểu thức", rf"\({lt}\)")]
+    if p.is_finite and direction == "+-":
+        left = sp.limit(expr, var, p, dir="-")
+        right = sp.limit(expr, var, p, dir="+")
+        if any(value.has(sp.Limit, sp.AccumBounds) or value in (sp.nan, sp.zoo) for value in (left, right)):
+            return None
+        steps.extend([
+            _step("Giới hạn bên trái", L(left)),
+            _step("Giới hạn bên phải", L(right)),
+        ])
+        if left != right:
+            if (left - right).equals(0) is not False:
+                return None
+            answer = "Giới hạn hai phía không tồn tại vì hai giới hạn một phía khác nhau."
+            steps.append(_step("Kết luận", answer))
+            return _pack("Tính giới hạn", rf"\({lt}\)", steps, answer)
+        lim = left
+    else:
+        lim = sp.limit(expr, var, p, dir=direction if direction in ("+", "-") else "+")
+    if lim.has(sp.Limit, sp.AccumBounds) or lim in (sp.nan, sp.zoo):
+        return None
+    steps.append(_step("Kết quả", rf"\(= {_tex(lim)}\)"))
     return _pack("Tính giới hạn", rf"\({lt}\)", steps, L(lim))
 
 
@@ -423,19 +448,25 @@ def solve_math(problem: str, subject: str = "auto") -> dict | None:
     if subject not in ("auto", "math"):
         return None
 
-    raw = problem.strip()
+    raw = unicodedata.normalize("NFC", problem.strip())
     folded = _fold(raw)
 
     try:
         # --- Giới hạn ---
-        if "gioi han" in folded or re.search(r"\blim\b", folded):
-            mp = re.search(r"(?:->|→|den|toi|to)\s*([0-9a-zA-Z\.\+\-]+)", folded)
-            point = mp.group(1) if mp else "0"
-            body = _strip_command(folded, raw)
-            body = re.sub(r"(?i)lim", "", body)
-            body = re.sub(r"(x|y|t)\s*(->|→|tien den|tien toi|tiến đến|tiến tới|den|đến|toi|tới|to)\s*[0-9a-zA-Z\.\+\-]+",
-                          "", body, flags=re.IGNORECASE)
-            return _limit(_strip_connectors(body), point)
+        if "gioi han" in folded or re.search(r"(?<![A-Za-z])\\?lim(?![A-Za-z])", folded):
+            mp = re.search(
+                r"(?P<var>[xytn])\s*(?:->|→|\\to\b|tien\s+(?:den|toi)|den|toi|to)\s*"
+                r"(?P<point>[+-]?(?:\\infty|infty|oo|∞|pi|\d+(?:\.\d+)?))"
+                r"(?P<side>\s*\^?\s*(?:\{[+-]\}|[+-]))?", folded)
+            if not mp:
+                return None  # A missing approach point must not silently mean 0.
+            point = mp.group("point").replace("infty", "oo").replace("\\", "").replace("∞", "oo")
+            body = raw[:mp.start()] + raw[mp.end():]
+            body = re.sub(r"\\?lim\s*(?:_\s*\{\s*\})?", "", body, flags=re.IGNORECASE)
+            body = _strip_command(_fold(body), body)
+            side = mp.group("side") or ""
+            direction = "-" if "-" in side else "+" if "+" in side else "+-"
+            return _limit(_strip_connectors(body), point, direction, mp.group("var"))
 
         # --- Tích phân ---
         if "tich phan" in folded or "∫" in raw or "nguyen ham" in folded:
@@ -475,10 +506,10 @@ def solve_math(problem: str, subject: str = "auto") -> dict | None:
         if "rut gon" in folded:
             return _simplify(_strip_command(folded, raw))
 
-        body = _strip_command(folded, raw)
+        body = _normalize(_strip_command(folded, raw))
 
         # --- Bất phương trình (có dấu so sánh) ---
-        if re.search(r"(<=|>=|<|>|≤|≥)", raw) and "=" not in re.sub(r"(<=|>=)", "", raw):
+        if re.search(r"(<=|>=|<|>)", body) and "=" not in re.sub(r"(<=|>=)", "", body):
             return _solve_inequality(_normalize(body))
 
         # --- Phương trình (có dấu =) ---

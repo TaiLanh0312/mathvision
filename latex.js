@@ -35,7 +35,7 @@
   async function ocrLatexFromDataURL(dataURL) {
     setBusy(true);
     try {
-      const res = await fetch(`${apiBase()}/api/latex/ocr`, {
+      const res = await window.mvRequest(`${apiBase()}/api/latex/ocr`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: dataURL }),
       });

@@ -1,8 +1,7 @@
 /* ============================================================
    MathVision PRO — geokernel.js
-   Bộ công cụ vector/template cũ, giữ lại để tham khảo và cho các scene đã biết.
-   Smart 3D hiện không gọi solveProblem làm luồng chính: mọi đề được gửi tới AI;
-   scene và lời giải đi qua các bước kiểm tra ở backend trước khi hiển thị.
+   Kernel vector/template cho các dạng đã hỗ trợ. Dạng hoặc câu hỏi chưa xử lý
+   được sẽ chuyển sang backend; không coi việc nhận ra khối là đã giải đủ đề.
 
    export solveProblem(text) -> { ok, kind, spec, reason }
    ============================================================ */
@@ -751,8 +750,12 @@ function derivePoints(t, basePoints) {
 function detectFigure(t) {
   const s = t.toLowerCase();
   const aMatch = s.match(/cạnh(?:\s*đáy)?\s*(?:bằng|là|=)?\s*([0-9]*a(?:√\d+)?|a(?:√\d+)?|\d+(?:\.\d+)?(?:√\d+)?)/);
-  const aValue = s.match(/(?:^|\s)a\s*=\s*(\d+(?:\.\d+)?)(?:\s|$)/);
-  const a = aValue ? Number(aValue[1]) : aMatch ? lengthToNum(aMatch[1], A_UNIT) : A_UNIT;
+  const aValue = s.match(/(?:^|[\s,;])a\s*=\s*(\d+(?:\.\d+)?)(?=$|[\s,;.])/);
+  // The symbol a is a unit, not the already-scaled length of the base side.
+  const unitA = aValue ? Number(aValue[1]) : A_UNIT;
+  const dimension = (expr) => expr == null ? null : lengthToNum(expr, unitA);
+  const a = aMatch ? dimension(aMatch[1]) : unitA;
+  if (!(unitA > EPS) || !(a > EPS)) return null;
 
   // ===== 2D (cấp 2): hình phẳng, KHÔNG có ngữ cảnh không gian =====
   const is3D = /ch[oó]p|l[aă]ng\s*tr[uụ]|t[uứ]\s*di[eệ]n|h[oộ]p|l[aậ]p\s*ph[uươ]ng|h[iì]nh\s*n[oó]n|h[iì]nh\s*tr[uụ]|h[iì]nh\s*c[aầ]u|m[aặ]t\s*ph[aẳ]ng|kh[oô]ng\s*gian|đ[uư]ờng\s*cao\s*s[a-d]/.test(s);
@@ -770,7 +773,7 @@ function detectFigure(t) {
   }
 
   const hCommon = s.match(/(?:chiều\s*cao|đường\s*cao|cao)\s*(?:bằng|là|=)?\s*([0-9]*a(?:√\d+)?|[0-9.]+)/);
-  const hE = hCommon ? hCommon[1] : null;
+  const hE = hCommon ? dimension(hCommon[1]) : null;
   // mặt tròn xoay
   if (/h[iì]nh\s*n[oó]n|kh[oố]i\s*n[oó]n|n[oó]n\s*(?:tr[oò]n|c[uụ]t)?/.test(s)) return cone(a, hE);
   if (/h[iì]nh\s*tr[uụ]|kh[oố]i\s*tr[uụ]|tr[uụ]\s*tr[oò]n/.test(s)) return cylinder(a, hE);
@@ -787,13 +790,13 @@ function detectFigure(t) {
   if (/lăng\s*trụ/.test(s)) {
     if (/l[uụ]c\s*giác/.test(s)) return hexPrism(a, hE);
     const hM = s.match(/(?:chiều\s*cao|cạnh\s*bên)\s*(?:bằng|là|=)?\s*([0-9]*a(?:√\d+)?|[0-9.]+)/);
-    const hPrism = hM ? hM[1] : hE;
+    const hPrism = hM ? dimension(hM[1]) : hE;
     // Lăng trụ XIÊN: hình chiếu của A'/đỉnh trên xuống tâm/trọng tâm/tâm ngoại tiếp.
     const oblique = /h[iì]nh\s*chi[eế]u[^.]*?(t[aâ]m|tr[oọ]ng\s*t[aâ]m|ngo[aạ]i\s*ti[eế]p)/.test(s)
                  || /chi[eế]u[^.]*?\btr[uù]ng[^.]*?\bo\b/.test(s);
     if (oblique) {
       const aa = s.match(/aa'?\s*=\s*([0-9]*a(?:√\d+)?|\d+(?:\.\d+)?)/);
-      if (/tam\s*giác\s*đều/.test(s) && aa) return obliquePrismCircum(a, aa[1]);
+      if (/tam\s*giác\s*đều/.test(s) && aa) return obliquePrismCircum(a, dimension(aa[1]));
     }
     // Đáy TỨ GIÁC: vuông/chữ nhật/bình hành/thoi/thang hoặc tên ABCD.A'B'C'D'.
     const quadBase = /t[uứ]\s*giác|b[iì]nh\s*h[aà]nh|thoi|thang|ch[uữ]\s*nh[aậ]t|h[iì]nh\s*vu[oô]ng|abcd\.?a/.test(s);
@@ -804,26 +807,28 @@ function detectFigure(t) {
         : /thang/.test(s) ? 'trap'
         : /vu[oô]ng/.test(s) ? 'square' : 'para';
       let bExpr = null;
-      if (baseKind === 'rect') { const bm = s.match(/\b(?:ad|bc)\s*=\s*([0-9]*a(?:√\d+)?|\d+(?:\.\d+)?)/); bExpr = bm ? bm[1] : null; }
+      if (baseKind === 'rect') { const bm = s.match(/\b(?:ad|bc)\s*=\s*([0-9]*a(?:√\d+)?|\d+(?:\.\d+)?)/); bExpr = bm ? dimension(bm[1]) : null; }
       return quadPrism(a, { baseKind, hExpr: hPrism, bExpr });
     }
     // Đáy tam giác đều (đứng) -> triPrism; tam giác khác vẫn dựng sơ đồ bằng triPrism.
     return triPrism(a, hPrism);
   }
-  if (/t[uứ]\s*di[eệ]n/.test(s)) return tetrahedron(a);
+  if (/t[uứ]\s*di[eệ]n/.test(s)) {
+    return /t[uứ]\s*di[eệ]n\s*(?:[a-z]{4}\s*)?đ[eề]u/.test(s) ? tetrahedron(a) : null;
+  }
   if (/s\.abc\b/.test(s) || (/tam\s*giác/.test(s) && /chóp/.test(s))) {
     const saPerp = /s\s*a\s*(?:vuông\s*góc|⊥)/.test(s) || /(?:vuông\s*góc|⊥)[^.]*\(abc\)/.test(s);
     // Đáy là TAM GIÁC VUÔNG (không nhầm với "SA vuông góc"): cần "tam giác vuông/vuông tại/vuông cân".
     const baseRight = /tam\s*giác\s*vuông|vuông\s*t[aạ]i|vuông\s*c[aâ]n/.test(s);
     if (saPerp && baseRight) {
       const saM = s.match(/sa\s*(?:=|bằng)\s*([0-9]*a(?:√\d+)?|\d+(?:\.\d+)?)/);
-      const saExpr = saM ? saM[1] : '2a';
+      const saExpr = saM ? dimension(saM[1]) : 2 * unitA;
       const iso = /vuông\s*c[aâ]n/.test(s);
       const rm = s.match(/vuông\s*t[aạ]i\s*([a-c])/);
       const R = rm ? rm[1].toUpperCase() : (iso ? 'B' : 'C');
       const sideM = s.match(/\b(ab|bc|ca|ac)\s*=\s*([0-9]*a(?:√\d+)?|\d+(?:\.\d+)?)/);
       const angM = s.match(/g[oó]c\s*[a-c]{3}\s*(?:=|bằng)?\s*([0-9]+)/);
-      const sideVal = sideM ? lengthToNum(sideM[2], a) : 2 * a;
+      const sideVal = sideM ? dimension(sideM[2]) : 2 * a;
       let A = [0, 0, 0], B, C;
       if (R === 'C') {                         // vuông tại C: AB là cạnh huyền, góc tại A
         const th = (angM ? +angM[1] : (iso ? 45 : 40)) * Math.PI / 180;
@@ -839,13 +844,13 @@ function detectFigure(t) {
     // Chóp tam giác đều (đỉnh trên tâm đáy)
     if (/ch[oó]p\s*đều/.test(s) || /ch[oó]p\s*tam\s*giác\s*đều/.test(s)) {
       const lat = s.match(/cạnh\s*bên\s*(?:bằng|là|=)?\s*([0-9]*a(?:√\d+)?|\d+(?:\.\d+)?)/);
-      return regTriPyramid(a, lat ? lat[1] : null);
+      return regTriPyramid(a, lat ? dimension(lat[1]) : null);
     }
     // TỔNG QUÁT: chóp S.ABC bất kỳ (đáy đều/vuông/cân/thường) — luôn dựng được.
     const baseKind = /đều/.test(s) ? 'deu' : baseRight ? 'vuong' : /c[aâ]n/.test(s) ? 'can' : 'thuong';
     const hM = s.match(/sa\s*(?:=|bằng)\s*([0-9]*a(?:√\d+)?|\d+(?:\.\d+)?)/)
       || s.match(/(?:chiều\s*cao|đường\s*cao|cao)\s*(?:bằng|là|=)?\s*([0-9]*a(?:√\d+)?|\d+(?:\.\d+)?)/);
-    return genTriPyramid(a, { baseKind, apexMode: saPerp ? 'saPerp' : 'centroid', hExpr: hM ? hM[1] : null });
+    return genTriPyramid(a, { baseKind, apexMode: saPerp ? 'saPerp' : 'centroid', hExpr: hM ? dimension(hM[1]) : null });
   }
   if (/chóp|s\.abcd/.test(s)) {
     const regular = /t[uứ]\s*giác\s*đều/.test(s) || /ch[oó]p\s*đều/.test(s);
@@ -854,15 +859,15 @@ function detectFigure(t) {
     if (regular) {
       const lM = s.match(/(?:cạnh\s*bên\s*(?:bằng|là|=)?|s\s*a\s*(?:=|bằng))\s*([0-9]*a(?:√\d+)?|\d+(?:\.\d+)?)/);
       const hR = s.match(/(?:s\s*o|(?:chiều|đường)\s*cao)\s*(?:=|bằng)?\s*([0-9]*a(?:√\d+)?|\d+(?:\.\d+)?)/);
-      // Dữ kiện nhất quán -> dựng chính xác; nếu không -> vẫn vẽ sơ đồ chóp đều.
-      const okLat = !(lM && lengthToNum(lM[1], a) + EPS < a / Math.sqrt(2));
+      // Dữ kiện mâu thuẫn được chuyển sang backend để giải thích.
+      const okLat = !(lM && dimension(lM[1]) + EPS < a / Math.sqrt(2));
       let okHL = true;
       if (hR && lM) {
-        const h = lengthToNum(hR[1], a), side = lengthToNum(lM[1], a);
+        const h = dimension(hR[1]), side = dimension(lM[1]);
         okHL = Math.abs(side * side - (h * h + a * a / 2)) <= 1e-3 * Math.max(side * side, 1);
       }
-      if (okLat && okHL) return regQuadPyramid(a, hR ? hR[1] : null, lM ? lM[1] : null);
-      return genQuadPyramid(a, { baseKind: 'square', apexMode: 'center', hExpr: hR ? hR[1] : null });
+      if (okLat && okHL) return regQuadPyramid(a, hR ? dimension(hR[1]) : null, lM ? dimension(lM[1]) : null);
+      return null; // Conflicting height/edge data must not become an exact scene.
     }
     const saPerp = /s\s*a\s*(?:vuông\s*góc|⊥)/i.test(s);
     // TỔNG QUÁT: chóp S.ABCD đáy bất kỳ (vuông/chữ nhật/bình hành/thoi/thang) — luôn dựng được.
@@ -872,13 +877,13 @@ function detectFigure(t) {
       : /thang/.test(s) ? 'trap'
       : 'square';
     // Đáy vuông + SA⊥ -> builder vuông chính xác (có baseCenter, nhãn tinh chỉnh).
-    if (baseKind === 'square' && saPerp) return squarePyramid(a, hM ? hM[1] : null);
+    if (baseKind === 'square' && saPerp) return squarePyramid(a, hM ? dimension(hM[1]) : null);
     let bExpr = null;
     if (baseKind === 'rect') {
       const bm = s.match(/\b(?:ad|bc)\s*=\s*([0-9]*a(?:√\d+)?|\d+(?:\.\d+)?)/);
-      bExpr = bm ? bm[1] : null;
+      bExpr = bm ? dimension(bm[1]) : null;
     }
-    return genQuadPyramid(a, { baseKind, apexMode: saPerp ? 'saPerp' : 'center', hExpr: hM ? hM[1] : null, bExpr });
+    return genQuadPyramid(a, { baseKind, apexMode: saPerp ? 'saPerp' : 'center', hExpr: hM ? dimension(hM[1]) : null, bExpr });
   }
   return null;
 }
@@ -1033,12 +1038,21 @@ export function solveProblem(text) {
   const working = { ...F.points, ...der.points };
   const Q = detectQuestions(t, F, working);
 
-  // Triết lý: kernel LUÔN DỰNG HÌNH khi nhận diện được khối/đáy.
-  // Phần giải khó (chứng minh, thể tích, khoảng cách tổng quát...) KHÔNG chặn việc vẽ —
-  // người dùng bấm "Giải kỹ (AI)" để có lời giải đầy đủ.
-  // Nếu HÌNH còn dữ kiện giả định (vd chưa cho chiều cao) mà đề lại hỏi góc/thiết diện:
-  // vẫn vẽ khối, nhưng KHÔNG khẳng định các đại lượng đó (chúng phụ thuộc dữ kiện chưa có)
-  // -> bỏ các lớp tính toán, nhường "Giải kỹ (AI)".
+  // A recognized solid is not sufficient for unsupported questions. Let the
+  // backend handle them rather than returning only the base solid and volume.
+  const asksSection = /thi[eế]t\s*di[eệ]n/i.test(t);
+  const hasSection = Q.layers.some((layer) => layer.key === 'section');
+  const asksUnsupported = /ch[uứ]ng\s*minh|kho[aả]ng\s*c[aá]ch|di[eệ]n\s*t[ií]ch|giao\s*(?:tuy[eế]n|đi[eể]m)/i.test(t);
+  const asksAngle = /(?:t[ií]nh|t[iì]m|x[aá]c\s*đ[iị]nh)\s+(?:s[oố]\s*đo\s+)?g[oó]c|g[oó]c\s+gi[uữ]a/i.test(t);
+  const asksVolume = /th[eể]\s*t[ií]ch/i.test(t);
+  if ((asksSection && !hasSection) || asksUnsupported
+      || (asksAngle && !Q.layers.some((layer) => layer._deg != null))
+      || (F.assumptions?.length && (asksSection || asksAngle || asksVolume))) {
+    return { ok: false, reason: 'unsupported-question' };
+  }
+
+  // A schematic figure may be shown without a quantitative question. Do not
+  // publish layers whose measurements depend on assumed dimensions.
   if (F.assumptions?.length && (Q.layers.length || Q.distance)) {
     Q.layers = [];
     Q.defaults = [];
@@ -1072,10 +1086,10 @@ export function solveProblem(text) {
   }
 
   // ---- THỂ TÍCH (deterministic) ----
-  const vol = figureVolume(F);
+  const vol = F.assumptions?.length ? null : figureVolume(F);
   if (vol && vol.v > EPS) {
     // Đơn vị: nếu đề dùng 'a' làm cạnh -> quy về hệ số của a³; nếu cho số cụ thể -> giá trị số.
-    const aValue = t.match(/(?:^|\s)a\s*=\s*(\d+(?:\.\d+)?)(?:\s|$)/i);
+    const aValue = t.match(/(?:^|[\s,;])a\s*=\s*(\d+(?:\.\d+)?)(?=$|[\s,;.])/i);
     const aMatch = t.match(/cạnh(?:\s*đáy)?\s*(?:bằng|là|=)?\s*([0-9]*a(?:√\d+)?|a(?:√\d+)?|\d+(?:\.\d+)?(?:√\d+)?)/i);
     const literalSize = !!aValue || (aMatch && !/a/i.test(aMatch[1]));
     const schematic = (F.assumptions || []).length > 0;

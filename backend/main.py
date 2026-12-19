@@ -108,7 +108,8 @@ def _remove_solution_drawings(result: dict | None) -> dict | None:
 
 @app.get("/api/health")
 async def health():
-    return {"ok": True, "gemini": is_configured()}
+    return {"ok": True, "gemini": is_configured(), "version": "1.1",
+            "revision": os.getenv("RENDER_GIT_COMMIT", "")[:12]}
 
 
 @app.post("/api/geometry/parse")

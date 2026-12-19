@@ -277,9 +277,9 @@ ONE_SHOT_JSON = r"""{
     {"label":"Mặt phẳng (P)","value":"(P) ⊥ SC qua A","detail":"Thiết diện tứ giác AMHN","tone":"blue"}
   ],
   "steps": [
-    {"title":"Xác định hình chiếu SC","body":"SA ⊥ (ABCD) ⇒ hình chiếu của SC lên đáy là AC.","tone":"amber"},
-    {"title":"Tính ∠SCA","body":"AC = a√2; tam giác SAC vuông cân tại A ⇒ ∠SCA = 45°.","tone":"blue"},
-    {"title":"Thiết diện (P) ⊥ SC","body":"Hạ AH ⊥ SC, qua H kẻ // BD cắt SB, SD tại M, N ⇒ AMHN.","tone":"blue"}
+    {"title":"Câu a · Xác định hình chiếu SC","body":"SA ⊥ (ABCD) ⇒ hình chiếu của SC lên đáy là AC.","tone":"amber"},
+    {"title":"Câu a · Tính ∠SCA","body":"AC = a√2; tam giác SAC vuông cân tại A ⇒ ∠SCA = 45°.","tone":"blue"},
+    {"title":"Câu b · Thiết diện (P) ⊥ SC","body":"Hạ AH ⊥ SC, qua H kẻ // BD cắt SB, SD tại M, N ⇒ AMHN.","tone":"blue"}
   ],
   "assumptions": [], "unresolved": [],
   "constraints": [

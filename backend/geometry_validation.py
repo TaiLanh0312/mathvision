@@ -4,7 +4,7 @@ import re
 
 
 def _question_parts(problem: str) -> set[str]:
-    return {part.lower() for part in re.findall(r"(?<![A-Za-z0-9])([a-z])\)\s*\S", problem or "", re.IGNORECASE)}
+    return {part.lower() for part in re.findall(r"(?<![A-Za-z0-9(])([a-z])\)\s*\S", problem or "", re.IGNORECASE)}
 
 
 def validate_scene_spec(spec: object, problem: str = "") -> list[str]:

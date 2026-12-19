@@ -18,7 +18,7 @@ def _square_pyramid_cd_section(problem: str) -> bool:
     text = _compact_vietnamese(problem)
     required = (
         "hinhchopdeusabcd", "canhdaybanga", "chieucaobang2a",
-        "chuacd", "vuonggocvoimatphangsab", "dienthiet",
+        "chuacd", "vuonggocvoimatphangsab", "dientichthietdien",
     )
     return all(token in text for token in required)
 

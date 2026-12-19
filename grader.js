@@ -232,7 +232,7 @@
 
     busy(true);
     try {
-      const res = await fetch(`${apiBase()}${MODES[mode].endpoint}`, {
+      const res = await window.mvRequest(`${apiBase()}${MODES[mode].endpoint}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: imageDataURL, problem: activeProblem(), mode }),
       });
