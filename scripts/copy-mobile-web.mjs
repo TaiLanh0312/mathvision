@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, 'www');
-const files = ['local-math.js','network.js','exam.js','studio.css','index.html', 'app.js', 'geometry3d.js', 'geokernel.js', 'grader.js', 'latex.js', 'mobile-bridge.js', 'supabase-config.js', 'auth.js'];
+const files = ['orbit.svg','interface.css','night.css','local-math.js','network.js','exam.js','studio.css','index.html', 'app.js', 'geometry3d.js', 'geokernel.js', 'grader.js', 'latex.js', 'mobile-bridge.js', 'supabase-config.js', 'auth.js'];
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
@@ -23,4 +23,9 @@ for (const [file, name] of Object.entries({
  'pdfjs-dist/build/pdf.min.js':'pdf.js','pdfjs-dist/build/pdf.worker.min.js':'pdf.worker.js',
  'fflate/umd/index.js':'fflate.js','mathjs/lib/browser/math.js':'math.js'
 })) await cp(resolve(root,'node_modules',file),resolve(output,'vendor',name));
+const font = resolve(root, 'node_modules/@fontsource-variable/manrope');
+for (const subset of ['latin','latin-ext','vietnamese']) {
+  await cp(resolve(font,'files/manrope-'+subset+'-wght-normal.woff2'), resolve(output,'vendor/fonts/'+subset+'.woff2'));
+}
+await cp(resolve(font,'LICENSE'), resolve(output,'vendor/fonts/Manrope-LICENSE.txt'));
 console.log(`Copied ${files.length} app files into www/`);

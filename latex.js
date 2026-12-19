@@ -45,7 +45,7 @@
       renderLatex(d.latex || '', d.display);
     } catch (e) {
       renderEl.innerHTML = '<span class="text-sm text-rose-600"></span>';
-      renderEl.firstChild.textContent = 'Số hoá lỗi: ' + e.message + ' (cần backend + GEMINI_API_KEY).';
+      renderEl.firstChild.textContent = 'Số hoá lỗi: ' + e.message;
     }
   }
 
@@ -58,7 +58,7 @@
 
   /* triggers */
   pickBtn && pickBtn.addEventListener('click', () => fileInput && fileInput.click());
-  dropzone && dropzone.addEventListener('click', () => fileInput && fileInput.click());
+  // The enclosing label activates the input natively.
   fileInput && fileInput.addEventListener('change', () => fileInput.files[0] && handleFile(fileInput.files[0]));
 
   // kéo-thả
@@ -98,7 +98,7 @@
     btn.addEventListener('click', () => {
       const t = btn.textContent.trim();
       if (renderCard) renderCard.classList.toggle('hidden', t === 'Mã gốc');
-      if (codeCard) codeCard.classList.toggle('hidden', t === 'Render');
+      if (codeCard) codeCard.classList.toggle('hidden', t === 'Công thức');
     }));
 
   // render mẫu sẵn có khi KaTeX đã tải

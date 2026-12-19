@@ -5,6 +5,7 @@
   function status(label, color = '#0369a1') {
     badge.textContent = label;
     badge.style.color = color;
+    badge.dataset.state = color === '#047857' ? 'online' : color === '#b45309' ? 'warning' : 'waiting';
   }
   async function request(url, options, ms) {
     const ctrl = new AbortController();

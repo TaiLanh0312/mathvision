@@ -32,16 +32,16 @@
 
   const MODES = {
     graph: {
-      title: 'Chấm bài vẽ đồ thị bằng AI Vision',
-      sub: 'Soi bài học sinh qua webcam hoặc tải ảnh. AI định vị hệ trục Oxy, so khớp đồ thị chuẩn và khoanh vùng lỗi (tô đỏ).',
+      title: 'Chấm đồ thị',
+      sub: 'Nhập hàm số và chụp bài làm để đối chiếu từng tiêu chí.',
       endpoint: '/api/graph/grade', placeholder: 'Nhập hàm số bất kỳ: y = ...', preset: true,
       camTitle: 'Bật camera hoặc tải ảnh bài thi có đồ thị',
       camHint: 'AI định vị hệ trục Oxy và khoanh vùng lỗi (tô đỏ)',
       criteriaHeading: 'Tiêu chí theo barem', criteriaHTML: GRAPH_CRITERIA,
     },
     solution: {
-      title: 'Chấm bài giải tự luận bằng AI Vision',
-      sub: 'Chụp bài giải viết tay của học sinh (MỌI dạng toán). AI đọc từng bước, đối chiếu lời giải đúng và tô đỏ chỗ sai.',
+      title: 'Chấm tự luận',
+      sub: 'Chụp bài làm để nhận góp ý và xem lỗi ở từng bước.',
       endpoint: '/api/solution/grade', placeholder: 'Nhập đề bài bất kỳ (giải tích / đại số / hình học)…', preset: false,
       camTitle: 'Bật camera hoặc tải ảnh bài giải viết tay',
       camHint: 'AI đọc từng bước, đối chiếu lời giải đúng và tô đỏ chỗ sai',

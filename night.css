@@ -1,0 +1,38 @@
+@media screen {
+html[data-theme=dark]{color-scheme:dark}
+html[data-theme=dark] body.app-bg{
+ --ink:#f0f3ff;--quiet:#b4bfdc;--line:#303b58;--pale:#283559;--blue:#5264e7;--surface:#19223a;--field:#121a2f;
+ background:#10172b;color:var(--ink);
+}
+html[data-theme=dark] body :is(header.glass,#dock,#loginModal>div,#lessonsModal>div,#profileMenu,.sheet,main .bg-white,main .rounded-2xl.bg-white){background:var(--surface);border-color:var(--line)}
+html[data-theme=dark] body :is(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900,#tab-exam,#gradeProblem,main label[for=gradeProblem],#loginSubmit){color:var(--ink)}
+html[data-theme=dark] body :is(.text-blue-600,.text-blue-700,.text-blue-800,.text-cyan-600,#clearStudy,#studyGoogle,.text-slate-400,.text-slate-500){color:#bfcbef}
+html[data-theme=dark] body :is(input:not([type=range]),select,textarea,#tab-exam input,#tab-exam select,#tab-exam textarea,#entityList>div,#solutionList>li,#stepList>li,#stepList>li:hover,.bg-slate-50,.bg-slate-100,[class*="bg-slate-50/"],#tab-grader div:has(>#modeGraph),#tab-studio div:has(>#annotateToggle),#tab-latex #dropzone,body #tab-exam .drop){background:var(--field);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] body :is(input,textarea,#tab-exam input,#tab-exam textarea)::placeholder{color:#a1afcf}
+html[data-theme=dark] body :is(.border,.border-b,.border-t,hr){border-color:var(--line)}
+html[data-theme=dark] body :is(#loginGuest,#studyCamera,#scanProblem,#scanGradeProblem,#solveAI,#latexPaste,.quick-angle,.problem-chip:not(.is-on),#tab-studio div:has(>#annotateToggle) button,.mathKeys button,#tab-exam button:not(.primary),.pt-chip,.bg-blue-50,#profileMenu button:hover,#lessonsList button:hover){color:#d3dcff;background:#273457;border-color:#38496f}
+html[data-theme=dark] body :is(#stepList>li.border-blue-300,.quick-angle.is-on,#tab-grader .grade-mode.is-on,#tab-latex .latex-view.is-on,#tab-exam #questions button.current,#tab-exam #examJump button[aria-current=location],#tab-studio #annotateToggle[aria-pressed=true],.pt-chip.bg-blue-50,#dock .nav-link.is-active){background:#3b50ce;color:white}
+html[data-theme=dark] body :is(#studyAnswerFinal:not(:empty),#connection){background:#163e40;color:#9df1d4!important}
+html[data-theme=dark] body :is(.text-amber-600,.text-amber-800,#studyAnswerNotes){color:#ffda8d}
+html[data-theme=dark] body :is(.text-rose-500,.text-rose-600){color:#ffacb8}
+html[data-theme=dark] body :is(.text-emerald-500,.text-emerald-600){color:#6ee7c3}
+html[data-theme=dark] body :is(#tab-grader .grade-mode,#tab-latex .latex-view,#dock .nav-link,#studyAnswerSteps>div>div:first-child,#tab-exam summary){color:#bdcbff}
+html[data-theme=dark] body #tab-exam:has(.exam-grid:not([hidden])) #examJump,html[data-theme=dark] body #tab-exam #examView>.tools{background:#10172b}
+html[data-theme=dark] body #tab-exam #examJump button{background:#253253;border-color:#364262;color:#cfd9ff}
+html[data-theme=dark] body #tab-exam #examJump button[aria-current=location]{background:#3b50ce;color:#fff}
+html[data-theme=dark] body #tab-exam .drop{background:#151f3e;color:#bdcbff}
+html[data-theme=dark] body :is(#criteriaList li,#criteriaList li div,#criteriaList li span,#criteriaList li p,#scoreVerdict){background:#202e4c;color:#e4ebff}
+html[data-theme=dark] body #criteriaList li .text-rose-600{color:#ffacb8}
+html[data-theme=dark] body #criteriaList li .text-emerald-600{color:#6ee7c3}
+html[data-theme=dark] body #criteriaList li .text-amber-600{color:#fdd178}
+html[data-theme=dark] body #tab-exam #output{background:white;color:#15203b;color-scheme:light}
+html[data-theme=dark] body :is(#latexRender,#gradeProblem){box-shadow:none}
+html[data-theme=dark] body #tab-exam #deleteQ{background:#49283e;color:#ffb4c5}
+html[data-theme=dark] body #avatarInitials{background:#384c89}
+html[data-theme=dark] body #tab-exam #preview{color:#2433a7;background:white}
+}
+
+@media screen {
+ html[data-theme=dark] body #connection[data-state=warning]{background:#503725;color:#ffd695!important}
+ html[data-theme=dark] body #connection[data-state=waiting]{background:#233e6a;color:#cfe1ff!important}
+}

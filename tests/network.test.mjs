@@ -7,7 +7,7 @@ const source=readFileSync(new URL('../network.js',import.meta.url),'utf8');
 function client(health,post){
   let now=1000000;
   const window={addEventListener(){}};
-  const document={getElementById:()=>({style:{}}),addEventListener(){}};
+  const document={getElementById:()=>({style:{},dataset:{}}),addEventListener(){}};
   const fetch=async url=>url.includes('health')?health():post();
   vm.runInNewContext(source,{window,document,navigator:{onLine:true},fetch,AbortController,
     Date:{now:()=>now},clearTimeout(){},setTimeout(fn,ms){

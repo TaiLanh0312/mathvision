@@ -9,6 +9,20 @@ const subject=()=> $('examSubject').selectedOptions[0].textContent;
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let questions=[],index=0,undo=[],key=false,timer,db,serial=0;
 const current=()=>questions[index];
+const jumpButtons=[...$('examJump').querySelectorAll('button')];
+const anchors=jumpButtons.map(b=>$(b.dataset.go));
+const main=document.querySelector('main');
+function markSection(){
+  if(!$('tab-exam').classList.contains('is-active') || !$('examJump').offsetHeight)return;
+  const threshold=main.getBoundingClientRect().top+110;
+  let active=0;
+  anchors.forEach((a,i)=>{if(a.getBoundingClientRect().top<=threshold)active=i;});
+  jumpButtons.forEach((b,i)=>b.setAttribute('aria-current',active===i?'location':'false'));
+}
+main.addEventListener('scroll',markSection,{passive:true});
+window.addEventListener('mathvision:tab',markSection);
+jumpButtons.forEach((b,i)=>b.onclick=()=>anchors[i].scrollIntoView({block:'start'}));
+markSection();
 const fresh=(text='')=>({text,type:0,options:['','','',''],answer:'',note:'',score:1,params:'',values:{},image:''});
 function message(s) {
   clearTimeout(timer); $('examMessage').hidden=false; $('examMessage').textContent=s;
@@ -194,6 +208,7 @@ async function showPage(i){
     ctx.fillStyle='white';ctx.fillRect(0,0,temp.width,temp.height);ctx.drawImage(img,0,0,temp.width,temp.height);img.close();
   }
   if(id!==renderId)return;
+  $('paper').style.maxWidth=(62*temp.width/temp.height)+'vh';
   cv.width=temp.width;cv.height=temp.height;cv.getContext('2d').drawImage(temp,0,0);
   $('pagebox').hidden=false;$('clip').disabled=false;$('ocrRegion').disabled=false;
 }

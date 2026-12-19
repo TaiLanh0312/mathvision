@@ -47,7 +47,7 @@ const apiBase = () => (window.Capacitor?.isNativePlatform?.() || window.MathVisi
 
 /* ---------- Palette ---------- */
 const COLOR = {
-  solid: 0x93c5fd, face: 0x38bdf8, ink: 0xe2e8f0, grid: 0x1e293b,
+  solid: 0xb3c4ff, face: 0x5f86ff, ink: 0xe2e8f0, grid: 0x34426c,
   cyan: 0x22d3ee, magenta: 0xa78bfa, amber: 0xfbbf24,
   blue: 0x60a5fa, emerald: 0x34d399, rose: 0xfb7185,
 };
@@ -137,7 +137,7 @@ let renderer, scene, camera, controls, host, annotationSvg;
 let annotationOn = false, activeStroke = null;
 let geometryRequestId = 0;
 let lastProblem = '';
-let axisZGroup = null;
+let axisZGroup = null, axes, grid;
 let lineMaterials = [];
 let stepGroups = [];          // [{group, mats:[{m,base,structural}], title, body}]
 let structuralFaceMats = [];  // mặt khối (chịu điều khiển "độ mờ mặt")
@@ -158,7 +158,7 @@ function init() {
   renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(w, hgt);
-  renderer.setClearColor(0x0b1120, 1);
+  renderer.setClearColor(0x111b36, 1);
   Object.assign(renderer.domElement.style, { width: '100%', height: '100%', display: 'block' });
   host.appendChild(renderer.domElement);
 
@@ -194,7 +194,7 @@ function init() {
   annotationSvg.addEventListener('pointercancel', finishStroke);
 
   scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x0b1120, 16, 30);
+  scene.fog = new THREE.Fog(0x111b36, 16, 30);
   camera = new THREE.PerspectiveCamera(42, w / hgt, 0.1, 100);
   camera.position.set(6.5, 5.2, 7.5);
 
@@ -208,16 +208,22 @@ function init() {
   window.addEventListener('resize', onResize);
   if (window.ResizeObserver) new ResizeObserver(onResize).observe(host);
   renderer.setAnimationLoop(tick);
+  window.addEventListener('mathvision:tab',e=>{
+    if(e.detail==='studio'){onResize();renderer.setAnimationLoop(tick);}
+    else{stopPlay();renderer.setAnimationLoop(null);}
+  });
+  if(!host.clientWidth)renderer.setAnimationLoop(null);
 }
 
 /* ---------- static grid + axes ---------- */
 function buildGrid() {
-  const grid = new THREE.GridHelper(18, 18, COLOR.grid, COLOR.grid);
+  grid = new THREE.GridHelper(18, 18, COLOR.grid, COLOR.grid);
   grid.material.transparent = true; grid.material.opacity = 0.55;
   scene.add(grid);
 }
 function buildAxes() {
   const g = new THREE.Group();
+  axes = g;
   const mk = (dir, c) => {
     const a = new THREE.ArrowHelper(dir, new THREE.Vector3(), 3.8, c, 0.36, 0.22);
     a.line.material.transparent = true; a.line.material.opacity = 0.75; return a;
@@ -300,6 +306,7 @@ function buildFromSpec(spec) {
   if (!spec || !spec.points) return;
   host?.querySelector('.v-empty')?.remove();
   annotationOn = false;
+  if (annotationSvg) { annotationSvg.style.pointerEvents = 'none'; annotationSvg.style.cursor = 'default'; }
   if (controls) controls.enabled = true;
   const annotateBtn = document.getElementById('annotateToggle');
   if (annotateBtn) {
@@ -589,11 +596,11 @@ function frameCamera(P) {
   if (controls) controls.enableRotate = !flat;              // 2D: khoá xoay
   if (axisZGroup) axisZGroup.visible = !flat;               // 2D: ẩn trục z -> chỉ còn Oxy
   const off = flat ? new THREE.Vector3(0.001, radius*3.4, 0.001)   // nhìn từ trên
-                   : new THREE.Vector3(radius*1.9, radius*1.5, radius*2.1);
+                   : new THREE.Vector3(radius*1.1, radius*1.55, radius*2.68);
   tweenCamera(center.clone().add(off), center);
 }
 const VIEW_OFFSETS = {
-  'Chuẩn': (r) => new THREE.Vector3(r*1.9, r*1.5, r*2.1),
+  'Chuẩn': (r) => new THREE.Vector3(r*1.1, r*1.55, r*2.68),
   'Đáy':   (r) => new THREE.Vector3(0.001, r*3.2, 0.001),
   'Đứng':  (r) => new THREE.Vector3(0.001, r*0.4, r*3.4),
   'Cắt (P)': (r) => new THREE.Vector3(r*2.6, r*0.9, -r*1.2),
@@ -741,7 +748,7 @@ async function parseAndBuild() {
     const schematic = solved.spec.assumptions?.length > 0;
     setStatus(schematic
       ? `Đã dựng sơ đồ minh họa · ${ms}ms. Hình còn giả định; xem mục giả định và bấm "Giải kỹ (AI)" để kiểm tra đề.`
-      : `⚡ Đã dựng bằng kernel nội bộ · ${ms}ms. Xem các bước ở panel phải; bấm "Giải kỹ (AI)" để giải chi tiết.`, schematic ? 'warn' : 'ok');
+      : `Đã dựng hình · ${ms}ms. Chọn từng bước để xem cách dựng.`, schematic ? 'warn' : 'ok');
     return;
   }
 
@@ -867,6 +874,13 @@ function busy(on) {
    Wire DOM controls
    ============================================================ */
 function wire() {
+  const axesToggle = document.getElementById('axesToggle');
+  axesToggle.addEventListener('click', () => {
+    grid.visible = axes.visible = !axes.visible;
+    axesToggle.setAttribute('aria-pressed', String(axes.visible));
+    axesToggle.title = axes.visible ? 'Ẩn hệ trục và lưới' : 'Hiện hệ trục và lưới';
+    axesToggle.setAttribute('aria-label', axesToggle.title);
+  });
   const annotate = document.getElementById('annotateToggle');
   annotate && annotate.addEventListener('click', () => {
     annotationOn = !annotationOn;

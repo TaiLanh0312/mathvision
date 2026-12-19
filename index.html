@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#f8fafc" />
+  <meta name="theme-color" content="#ffffff" />
   <title>MathVision · Hình học và Toán</title>
   <meta name="description" content="Dựng hình 3D, quét bài toán bằng Google Document Scanner, chấm bài và số hóa công thức bằng AI." />
 
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('mvTheme') || 'light'; } catch {}</script>
   <link rel="stylesheet" href="assets/app.css" />
   <!-- KaTeX (render nhanh để xem trước) -->
   <link rel="stylesheet" href="vendor/katex.min.css" />
@@ -71,6 +72,9 @@
       * { scroll-behavior: auto !important; }
     }
   </style>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="interface.css">
+  <link rel="stylesheet" href="night.css">
 </head>
 
 <body class="app-bg min-h-screen bg-slate-50 font-sans text-slate-700 antialiased">
@@ -78,7 +82,7 @@
   <div class="flex min-h-screen" style="min-height:100dvh">
 
     <!-- ===================== SIDEBAR ===================== -->
-    <aside class="glass sticky top-0 hidden h-screen w-72 shrink-0 flex-col border-r border-slate-200/70 px-4 py-6 lg:flex" style="z-index: var(--z-sticky)">
+    <aside id="sideMenu" class="glass sticky top-0 hidden h-screen w-72 shrink-0 flex-col border-r border-slate-200/70 px-4 py-6 lg:flex" style="z-index: var(--z-sticky)">
       <!-- Logo -->
       <div class="mb-8 flex items-center gap-3 px-2">
         <div class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 shadow-lift">
@@ -89,7 +93,7 @@
             <span class="text-base font-bold text-slate-900">MathVision</span>
             <span class="rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-blue-600 ring-1 ring-blue-100">PRO</span>
           </div>
-          <span class="text-xs font-medium text-slate-500">AI Suite cho Giáo viên</span>
+          <span class="text-xs font-medium text-slate-500">Không gian giảng dạy</span>
         </div>
       </div>
 
@@ -102,7 +106,7 @@
             <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 16-9 5-9-5V8l9-5 9 5v8Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
           </span>
           <span class="flex flex-col items-start leading-tight">
-            <span>Smart 3D Geometry</span>
+            <span>Dựng hình</span>
             <span class="nav-sub text-xs font-normal text-slate-400">Tách lớp hình học</span>
           </span>
         </button>
@@ -113,7 +117,7 @@
           </span>
           <span class="flex flex-col items-start leading-tight">
             <span>Giải bài</span>
-            <span class="nav-sub text-xs font-normal text-slate-400">AI đa môn + tìm web</span>
+            <span class="nav-sub text-xs font-normal text-slate-400">Lời giải từng bước</span>
           </span>
         </button>
 
@@ -122,7 +126,7 @@
             <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
           </span>
           <span class="flex flex-col items-start leading-tight">
-            <span>AI Grader</span>
+            <span>Chấm bài</span>
             <span class="nav-sub text-xs font-normal text-slate-400">Chấm đồ thị &amp; tự luận</span>
           </span>
         </button>
@@ -132,7 +136,7 @@
             <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
           </span>
           <span class="flex flex-col items-start leading-tight">
-            <span>Snap to LaTeX</span>
+            <span>Ảnh sang LaTeX</span>
             <span class="nav-sub text-xs font-normal text-slate-400">Số hóa đề &amp; công thức</span>
           </span>
         </button>
@@ -156,18 +160,7 @@
         </button>
       </div>
 
-      <!-- Footer status -->
-      <div class="mt-auto rounded-xl border border-slate-200/80 bg-white/60 p-3">
-        <div class="flex items-center justify-between">
-          <span class="flex items-center gap-2 text-xs font-medium text-slate-700">
-            <span class="h-2 w-2 animate-pulse-dot rounded-full bg-emerald-500"></span>
-            Web &amp; Android
-          </span>
-          <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500">Gemini API</span>
-        </div>
-        <p class="mt-2 text-[11px] leading-snug text-slate-400">Tác vụ nặng xử lý tại Cloud. Máy trường chạy mượt 60fps.</p>
-      </div>
-    </aside>
+      </aside>
 
     <!-- ===================== MAIN ===================== -->
     <div class="flex min-w-0 flex-1 flex-col">
@@ -176,17 +169,17 @@
       <header class="glass sticky top-0 flex h-16 items-center justify-between gap-3 border-b border-slate-200/70 px-4 sm:px-6" style="z-index: var(--z-sticky)">
         <div class="flex items-center gap-3">
           <!-- Mobile menu -->
-          <button id="mobileMenuBtn" class="grid h-9 w-9 place-items-center rounded-lg text-slate-600 transition hover:bg-slate-100 lg:hidden" aria-label="Mở menu">
+          <button aria-expanded="false" id="mobileMenuBtn" aria-controls="sideMenu" class="grid h-9 w-9 place-items-center rounded-lg text-slate-600 transition hover:bg-slate-100 lg:hidden" aria-label="Mở menu">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
           <div class="min-w-0">
-            <h1 id="pageTitle" class="truncate text-[15px] font-bold text-slate-900">Smart 3D Geometry Studio</h1>
+            <h1 id="pageTitle" class="truncate text-[15px] font-bold text-slate-900">Dựng hình Studio</h1>
             <p id="pageSub" class="truncate text-xs text-slate-500">Dựng &amp; bóc tách hình học không gian theo layer</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="connection">Kết nối</button>
+          <button aria-live="polite" title="Kiểm tra kết nối" id="connection">Kết nối</button>
           <button id="saveLesson" class="hidden rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:-translate-y-px hover:border-slate-300 hover:shadow sm:inline-flex items-center gap-2">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-6 0v4"/><rect width="18" height="11" x="3" y="11" rx="2"/></svg>
             Lưu giáo án
@@ -195,8 +188,8 @@
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l1.9 5.1L20 10l-5.1 1.9L13 17l-1.9-5.1L6 10l5.1-1.9L13 3Z"/></svg>
             <span class="hidden sm:inline">Tạo bài mới</span>
           </button>
-          <div class="relative ml-1">
-            <button id="profileBtn" class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white py-1 pl-1 pr-2 shadow-sm transition hover:border-slate-300">
+          <div class="relative">
+            <button aria-label="Hồ sơ và cài đặt" aria-controls="profileMenu" id="profileBtn" class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white py-1 pl-1 pr-2 shadow-sm transition hover:border-slate-300">
               <span id="avatarInitials" class="grid h-7 w-7 place-items-center rounded-md bg-slate-900 text-xs font-bold text-white">👤</span>
               <span id="profileName" class="hidden text-sm font-medium text-slate-700 md:inline">Khách</span>
               <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -209,6 +202,9 @@
               <hr class="my-1 border-slate-100" />
               <button id="editProfile" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50">
                 <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Đổi tên / trường
+              </button>
+              <button id="switchTheme" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50" aria-pressed="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><span>Giao diện tối</span>
               </button>
               <button id="saveLessonMenu" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50 sm:hidden">
                 <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-6 0v4"/><rect width="18" height="11" x="3" y="11" rx="2"/></svg>Lưu giáo án hiện tại
@@ -229,22 +225,22 @@
       <main class="scroll-slim flex-1 overflow-y-auto p-4 sm:p-6" style="height: calc(100dvh - 4rem)">
 
         <!-- ========= TAB 1: SMART 3D GEOMETRY ========= -->
-        <section id="tab-studio" class="tab-panel" role="tabpanel" aria-label="Smart 3D Geometry">
+        <section id="tab-studio" class="tab-panel" role="tabpanel" aria-label="Dựng hình">
           <div class="grid grid-cols-1 gap-5 xl:grid-cols-[22rem_minmax(0,1fr)_20rem]">
 
             <!-- Col 1: Geometry input -->
             <div class="flex flex-col gap-5">
               <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
                 <div class="mb-3 flex items-center justify-between">
-                  <h2 class="text-sm font-semibold text-slate-900">Đề hình học 2D / 3D</h2>
+                  <h2 class="text-sm font-semibold text-slate-900">Đề bài</h2>
                   <button id="scanProblem" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">Quét ảnh</button>
                   <input id="scanProblemFile" type="file" accept="image/*" capture="environment" class="sr-only" />
                 </div>
-                <textarea id="geometryProblem" rows="5" class="scroll-slim w-full resize-none rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-sm leading-relaxed text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-500/10" placeholder="Nhập đề hình học cần dựng...">Cho hình chóp S.ABCD đáy ABCD là hình vuông cạnh a, SA ⊥ (ABCD), SA = a√2.
+                <textarea aria-label="Đề hình học" id="geometryProblem" rows="4" class="scroll-slim w-full resize-none rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-sm leading-relaxed text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-500/10" placeholder="Nhập đề hình học cần dựng...">Cho hình chóp S.ABCD đáy ABCD là hình vuông cạnh a, SA ⊥ (ABCD), SA = a√2.
 a) Tính góc giữa SC và (ABCD).
 b) Thiết diện (P) qua A và ⊥ SC.</textarea>
                 <button id="build3d" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lift transition hover:-translate-y-px hover:brightness-105 active:translate-y-0">
-                  Dựng &amp; Bóc Tách Hình
+                  Dựng hình
                 </button>
                 <p id="buildStatus" class="mt-2 hidden items-center gap-1.5 text-xs font-medium"></p>
               </div>
@@ -253,7 +249,7 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
                 <div class="mb-3 flex items-center justify-between">
                   <h2 class="flex items-center gap-2 text-sm font-semibold text-slate-900">
                     <svg class="h-4 w-4 text-cyan-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>
-                    Thực thể toạ độ
+                    Dữ kiện và tọa độ
                   </h2>
                   <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Mô hình sơ đồ</span>
                 </div>
@@ -279,6 +275,7 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
                     <span class="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-emerald-400"></span> <span id="viewportBadge">Oxyz [A = Gốc]</span>
                   </span>
                   <div class="flex items-center gap-1">
+                    <button id="axesToggle" class="grid h-8 w-8 place-items-center" aria-pressed="true" title="Ẩn hệ trục và lưới"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M8 2v20M16 2v20M2 8h20M2 16h20"/></svg></button>
                     <button id="view-reset" class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900" title="Đặt lại góc nhìn">
                       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
                     </button>
@@ -295,13 +292,13 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
                     <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white/5 ring-1 ring-white/10">
                       <svg class="h-8 w-8 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m21 16-9 5-9-5V8l9-5 9 5v8Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
                     </div>
-                    <p class="mt-4 text-sm font-medium text-slate-300">Khung canvas Three.js</p>
-                    <p class="mt-1 text-xs text-slate-500">Khối 3D sẽ dựng tại đây sau khi bóc tách đề (Phase 2)</p>
+                    <p class="mt-4 text-sm font-medium text-slate-300">Đang tải hình học</p>
+                    <p class="mt-1 text-xs text-slate-500">Nếu hình chưa hiện, hãy kiểm tra hỗ trợ WebGL.</p>
                   </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5">
-                  <span class="mr-auto text-xs text-slate-500">Xoay: kéo chuột · Zoom: lăn chuột · Có thể ghi chú trực tiếp lên hình</span>
+                  <span class="mr-auto text-xs text-slate-500">Kéo để xoay · Chụm hai ngón để thu nhỏ</span>
                   <button id="annotateToggle" type="button" aria-pressed="false" class="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">✎ Vẽ thêm</button>
                   <button id="annotateUndo" type="button" class="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Hoàn tác</button>
                   <button id="annotateClear" type="button" class="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Xóa nét</button>
@@ -319,7 +316,7 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
                   <button id="stepNext" class="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50" title="Bước sau">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M9 6v12l8-6z"/></svg>
                   </button>
-                  <input id="stepSlider" type="range" min="0" max="0" value="0" class="h-1.5 w-32 cursor-pointer appearance-none rounded-full bg-slate-200" />
+                  <input aria-label="Bước dựng hình" id="stepSlider" type="range" min="0" max="0" value="0" class="h-1.5 w-32 cursor-pointer appearance-none rounded-full bg-slate-200" />
                   <span id="stepLabel" class="text-xs font-semibold text-slate-700">—</span>
                   <div class="ml-auto flex items-center gap-2 text-xs text-slate-500">
                     <label for="opacity" class="font-medium">Độ mờ mặt</label>
@@ -332,14 +329,14 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
               <!-- quick angles + export -->
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-medium text-slate-400">Góc chiếu nhanh:</span>
-                <button class="quick-angle">Chuẩn</button>
+                <button class="quick-angle is-on">Chuẩn</button>
                 <button class="quick-angle">Đáy</button>
                 <button class="quick-angle">Đứng</button>
                 <button class="quick-angle">Cắt (P)</button>
                 <div class="ml-auto flex gap-2">
                   <button id="img4k" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:-translate-y-px hover:shadow">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
-                    Ảnh 4K
+                    Ảnh PNG
                   </button>
                   <button id="tikz" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-px hover:bg-slate-800">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg>
@@ -385,9 +382,9 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
           <div class="mx-auto grid max-w-6xl grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft sm:p-6">
               <div class="mb-4">
-                <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Trợ giảng AI</p>
-                <h2 class="mt-1 text-lg font-semibold text-slate-900">Nhập hoặc chụp đề bài</h2>
-                <p class="mt-1 text-sm text-slate-500">Chọn môn hoặc để tự nhận dạng. AI giải theo từng bước và mở Google để bạn đối chiếu.</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Giải từng bước</p>
+                <h2 class="mt-1 text-lg font-semibold text-slate-900">Bạn muốn giải bài nào?</h2>
+                <p class="mt-1 text-sm text-slate-500">Chọn môn học hoặc để MathVision tự nhận dạng.</p>
               </div>
               <label for="studySubject" class="mb-1.5 block text-xs font-medium text-slate-500">Môn học / ngôn ngữ</label>
               <select id="studySubject" class="mb-3 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10">
@@ -396,17 +393,17 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
                 <option value="literature">Ngữ văn</option><option value="english">Tiếng Anh</option><option value="chinese_simplified">Tiếng Trung (Giản thể)</option><option value="chinese_traditional">Tiếng Trung phồn thể (Đài Loan)</option>
                 <option value="history">Lịch sử</option><option value="geography">Địa lý</option><option value="civics">GDCD / Kinh tế &amp; Pháp luật</option><option value="informatics">Tin học</option><option value="other">Môn khác</option>
               </select>
-              <textarea id="studyProblem" rows="9" class="scroll-slim w-full resize-y rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-sm leading-relaxed text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-500/10" placeholder="Nhập đề bài bất kỳ hoặc chụp ảnh đề..."></textarea>
+              <textarea aria-label="Đề bài cần giải" id="studyProblem" rows="6" class="scroll-slim w-full resize-y rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-sm leading-relaxed text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-500/10" placeholder="Nhập đề bài bất kỳ hoặc chụp ảnh đề..."></textarea>
               <div class="mt-3 grid grid-cols-2 gap-2">
-                <button id="studyCamera" class="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100">Chụp/quét đề</button>
+                <button id="studyCamera" class="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100">Quét đề</button>
                 <input id="studyImageFile" type="file" accept="image/*" capture="environment" class="sr-only" />
-                <button id="studySolve" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-3 py-2.5 text-sm font-semibold text-white shadow-lift hover:brightness-105">Giải bài</button>
-                <button id="clearStudy" class="col-span-2 text-sm">Xóa đề và ảnh</button><button id="studyGoogle" class="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Chỉ tìm trên Google</button>
+                <button id="studySolve" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-3 py-2.5 text-sm font-semibold text-white shadow-lift hover:brightness-105">Giải bài <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+                <button id="clearStudy" class="col-span-2 text-sm">Xóa nội dung</button><button id="studyGoogle" class="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Tra cứu Google</button>
               </div>
             </div>
             <section id="studyAnswer" class="min-h-64 rounded-2xl border border-slate-200 bg-white p-5 shadow-soft sm:p-6" aria-live="polite">
-              <h2 id="studyAnswerTitle" class="font-semibold text-slate-800">Lời giải sẽ hiển thị tại đây</h2>
-              <div id="studyAnswerStatus" class="mt-1 text-xs text-slate-500">Nhập hoặc chụp đề rồi chọn “Giải bài”.</div>
+              <h2 id="studyAnswerTitle" class="font-semibold text-slate-800">Lời giải</h2>
+              <div id="studyAnswerStatus" class="mt-1 text-xs text-slate-500">Các bước giải và đáp án sẽ hiện ở đây.</div>
               <div id="studyAnswerSteps" class="mt-3 space-y-3 text-sm leading-relaxed text-slate-700"></div>
               <div id="studyAnswerFinal" class="mt-3 border-t border-slate-100 pt-3 text-sm font-semibold text-slate-800"></div>
               <div id="studyAnswerNotes" class="mt-2 text-xs text-amber-800"></div>
@@ -428,39 +425,37 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
         </section>
 
         <!-- ========= TAB 2: GRAPH AI GRADER ========= -->
-        <section id="tab-grader" class="tab-panel" role="tabpanel" aria-label="Graph AI Grader">
+        <section id="tab-grader" class="tab-panel" role="tabpanel" aria-label="Graph Chấm bài">
           <div class="mx-auto max-w-6xl">
             <div class="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Automated Vision Grader</p>
-                  <h2 id="gradeTitle" class="mt-1 text-xl font-bold text-slate-900">Chấm bài qua webcam bằng AI Vision</h2>
-                  <p id="gradeSub" class="mt-1 max-w-2xl text-sm text-slate-500">Soi bài học sinh qua webcam hoặc tải ảnh. AI đọc bài, đối chiếu và khoanh vùng lỗi sai (tô đỏ).</p>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Chấm bài từ ảnh</p>
+                  <h2 id="gradeTitle" class="mt-1 text-xl font-bold text-slate-900">Chấm đồ thị</h2>
+                  <p id="gradeSub" class="mt-1 max-w-2xl text-sm text-slate-500">Nhập hàm số và chụp bài làm để đối chiếu từng tiêu chí.</p>
                 </div>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-600 ring-1 ring-rose-100">
-                  <span class="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-rose-500"></span> WebRTC HD Camera
-                </span>
+
               </div>
 
               <!-- Chế độ chấm -->
               <div class="mt-4 inline-flex w-fit items-center gap-1 rounded-xl bg-slate-100 p-1">
-                <button id="modeGraph" class="grade-mode is-on rounded-lg px-3 py-1.5 text-xs font-semibold transition">📈 Chấm đồ thị</button>
-                <button id="modeSolution" class="grade-mode rounded-lg px-3 py-1.5 text-xs font-semibold transition">✍️ Chấm bài giải tự luận</button>
+                <button id="modeGraph" class="grade-mode is-on rounded-lg px-3 py-1.5 text-xs font-semibold transition">Đồ thị</button>
+                <button id="modeSolution" class="grade-mode rounded-lg px-3 py-1.5 text-xs font-semibold transition">Tự luận</button>
               </div>
 
               <!-- Đề bài tự do -->
               <div class="mt-3 flex flex-wrap items-center gap-2">
-                <label for="gradeProblem" class="text-xs font-medium text-slate-400">Đề bài:</label>
+                <label for="gradeProblem" class="text-xs font-medium text-slate-400">Đề bài</label>
                 <input id="gradeProblem" class="min-w-[16rem] flex-1 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 font-mono text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-500/10" value="y = (2x+1)/(x-1)" placeholder="Nhập hàm số / đề (gõ, LaTeX, hoặc quét ảnh)…" />
                 <button id="scanGradeProblem" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
                   Quét ảnh đề
                 </button>
                 <input id="scanGradeFile" type="file" accept="image/*" capture="environment" class="sr-only" />
-                <span class="font-mono text-xs text-slate-400">Thang điểm: 1.00đ</span>
+                <span class="font-mono text-xs text-slate-400"></span>
               </div>
               <div id="presetRow" class="mt-2 flex flex-wrap items-center gap-2">
-                <span class="text-xs text-slate-400">Mẫu nhanh:</span>
+                <span class="text-xs text-slate-400"></span>
                 <button class="problem-chip is-on">y = (2x+1)/(x−1)</button>
                 <button class="problem-chip">y = x³ − 3x² + 2</button>
                 <button class="problem-chip">y = −x⁴ + 2x² + 1</button>
@@ -472,9 +467,9 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
               <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft">
                 <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
                   <span class="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                    <span class="h-2 w-2 animate-pulse-dot rounded-full bg-rose-500"></span> Camera soi bài thi (Live)
+                    <span class="h-2 w-2 animate-pulse-dot rounded-full bg-rose-500"></span> Ảnh bài làm
                   </span>
-                  <span class="font-mono text-xs text-slate-400">1080p · 60 FPS</span>
+                  <span class="font-mono text-xs text-slate-400"></span>
                 </div>
                 <div id="camStage" class="viewport-grid relative aspect-video w-full overflow-hidden">
                   <video id="camFeed" class="absolute inset-0 hidden h-full w-full object-contain" autoplay playsinline muted></video>
@@ -547,23 +542,23 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
         </section>
 
         <!-- ========= TAB 3: SNAP TO LATEX ========= -->
-        <section id="tab-latex" class="tab-panel" role="tabpanel" aria-label="Snap to LaTeX">
+        <section id="tab-latex" class="tab-panel" role="tabpanel" aria-label="Ảnh sang LaTeX">
           <div class="mx-auto max-w-6xl">
             <div class="mb-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-soft">
               <div class="flex flex-wrap items-start justify-between gap-5">
                 <div class="max-w-xl">
-                  <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Phase 4 · OCR to LaTeX Engine</p>
-                  <h2 class="mt-2 text-2xl font-bold text-slate-900">Snap to LaTeX: số hóa &amp; trích xuất công thức toán học</h2>
-                  <p class="mt-2 text-sm leading-relaxed text-slate-500">Chụp ảnh tài liệu, kéo thả ảnh bài giảng hoặc dán (Ctrl + V) ảnh công thức viết tay. AI chuyển hóa thành mã LaTeX chuẩn và render sắc nét.</p>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Số hóa công thức</p>
+                  <h2 class="mt-2 text-2xl font-bold text-slate-900">Chuyển ảnh thành LaTeX</h2>
+                  <p class="mt-2 text-sm leading-relaxed text-slate-500">Lấy mã công thức từ ảnh để dùng trong Word hoặc tài liệu giảng dạy.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                   <button id="latexPaste" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:-translate-y-px hover:shadow">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h5"/></svg>
-                    Dán Clipboard
+                    Dán ảnh
                   </button>
                   <button id="latexPick" class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 px-3.5 py-2 text-sm font-semibold text-white shadow-lift transition hover:-translate-y-px hover:brightness-105">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
-                    Chụp / Chọn ảnh
+                    Chọn ảnh
                   </button>
                 </div>
               </div>
@@ -573,8 +568,8 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
               <!-- dropzone -->
               <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
                 <div class="mb-3 flex items-center justify-between">
-                  <h3 class="text-sm font-semibold text-slate-900">Vùng quét tài liệu</h3>
-                  <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 ring-1 ring-emerald-100">99.8% Tự tin</span>
+                  <h3 class="text-sm font-semibold text-slate-900">Ảnh công thức</h3>
+                  <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 ring-1 ring-emerald-100"></span>
                 </div>
 
                 <label id="dropzone" class="dropzone group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/50 px-6 py-14 text-center">
@@ -583,24 +578,17 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
                     <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5-5 5 5M12 5v12"/></svg>
                   </div>
                   <p id="dropLabel" class="mt-4 text-sm font-semibold text-slate-800">Kéo &amp; thả ảnh vào đây</p>
-                  <p class="mt-1 text-xs text-slate-500">hoặc <span class="font-medium text-blue-600">bấm để chọn tệp</span> · JPG, PNG, WEBP, HEIC tối đa 25MB</p>
+                  <p class="mt-1 text-xs text-slate-500">hoặc <span class="font-medium text-blue-600">bấm để chọn tệp</span> · JPG, PNG hoặc WebP</p>
                 </label>
 
-                <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
-                  <p class="mb-2 text-xs font-semibold text-slate-500">Bộ lọc tiền xử lý ảnh</p>
-                  <div class="flex flex-wrap gap-2">
-                    <span class="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">Khử bóng mờ</span>
-                    <span class="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">Nắn nếp gấp</span>
-                    <span class="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">Tăng tương phản</span>
-                  </div>
-                </div>
+
               </div>
 
               <!-- result split -->
               <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
                 <div class="mb-3 flex items-center gap-1 rounded-xl bg-slate-100 p-1">
                   <button class="latex-view is-on flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition">Song song</button>
-                  <button class="latex-view flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition">Render</button>
+                  <button class="latex-view flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition">Công thức</button>
                   <button class="latex-view flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition">Mã gốc</button>
                 </div>
 
@@ -621,7 +609,7 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
 
                 <!-- render -->
                 <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-5">
-                  <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Render KaTeX</p>
+                  <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Xem trước</p>
                   <div id="latexRender" class="grid min-h-[6rem] place-items-center overflow-x-auto rounded-lg bg-white p-4 text-center text-lg text-slate-800 ring-1 ring-slate-100">
                     <span class="text-sm text-slate-400">Tải / dán / chụp ảnh công thức để render</span>
                   </div>
@@ -655,8 +643,9 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
   <div id="mobileBackdrop" class="fixed inset-0 hidden bg-slate-900/40 backdrop-blur-sm lg:hidden" style="z-index: var(--z-backdrop)"></div>
 
   <!-- ===== Modal ĐĂNG NHẬP ===== -->
-  <div id="loginModal" class="fixed inset-0 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" style="z-index: var(--z-modal)">
+  <div role="dialog" aria-modal="true" aria-labelledby="loginTitle" id="loginModal" class="fixed inset-0 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" style="z-index: var(--z-modal)">
     <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div class="welcome"><strong>MathVision</strong><p>Không gian dạy<br>và học toán</p></div>
       <div class="mb-4 flex items-center gap-3">
         <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-xl font-bold text-white">M</span>
         <div>
@@ -674,11 +663,11 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
 
       <!-- Tên + trường (chỉ khi Đăng ký) -->
       <div id="signupFields" class="hidden">
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Tên giáo viên</label>
-        <input id="loginName" type="text" placeholder="VD: Thầy Hùng" autocomplete="name"
+        <label class="mb-1 block text-xs font-semibold text-slate-600">Tên hiển thị</label>
+        <input id="loginName" type="text" placeholder="Ví dụ, Thầy Hùng" autocomplete="name"
           class="mb-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
         <label class="mb-1 block text-xs font-semibold text-slate-600">Trường / Lớp (tuỳ chọn)</label>
-        <input id="loginSchool" type="text" placeholder="VD: THPT Chuyên Hà Nội - Amsterdam"
+        <input id="loginSchool" type="text" placeholder="Ví dụ, THPT Chu Văn An"
           class="mb-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
       </div>
 
@@ -700,16 +689,16 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
         <button id="loginToggle" class="font-medium text-blue-600 transition hover:text-blue-700">Chưa có tài khoản? Đăng ký</button>
         <button id="loginForgot" class="font-medium text-slate-500 transition hover:text-slate-700">Quên mật khẩu?</button>
       </div>
-      <button id="loginGuest" class="mt-3 w-full rounded-lg px-4 py-2 text-sm font-medium text-slate-500 transition hover:bg-slate-50">Dùng với tư cách Khách (lưu trên máy)</button>
+      <button id="loginGuest" class="mt-3 w-full rounded-lg px-4 py-2 text-sm font-medium text-slate-500 transition hover:bg-slate-50">Tiếp tục với tư cách khách</button>
     </div>
   </div>
 
   <!-- ===== Modal GIÁO ÁN đã lưu ===== -->
-  <div id="lessonsModal" class="fixed inset-0 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" style="z-index: var(--z-modal)">
+  <div role="dialog" aria-modal="true" aria-label="Giáo án đã lưu" id="lessonsModal" class="fixed inset-0 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" style="z-index: var(--z-modal)">
     <div class="flex max-h-[80vh] w-full max-w-lg flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
         <h2 class="text-base font-bold text-slate-900">Giáo án đã lưu</h2>
-        <button id="lessonsClose" class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">✕</button>
+        <button aria-label="Đóng giáo án" id="lessonsClose" class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">✕</button>
       </div>
       <div id="lessonsList" class="scroll-slim flex-1 overflow-y-auto p-3"></div>
       <div class="border-t border-slate-100 px-5 py-3 text-right">
@@ -733,7 +722,7 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
   <script src="vendor/supabase.js"></script>
   <script src="auth.js"></script>
 
-  <link rel="stylesheet" href="studio.css">
+
   <script>
   document.querySelectorAll('aside [data-tab]').forEach((b,i)=>{
     const item=document.createElement('button');
@@ -790,5 +779,14 @@ b) Thiết diện (P) qua A và ⊥ SC.</textarea>
 
     .step-item { border-color: #f1f5f9; }
   </style>
+<script>
+  const scanIcon='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M3 12h18M8 8h8M8 16h6"/></svg>';
+  for(const id of ['scanProblem','studyCamera']) document.getElementById(id).insertAdjacentHTML('afterbegin',scanIcon);
+  const art=document.createElement('div');
+  art.className='grade-art';
+  art.innerHTML='<svg width="96" height="74" viewBox="0 0 96 74" fill="none"><path d="M0 44h96M48 0v74M4 18h88M20 6v62M76 6v62" stroke="#c2cdfa"/><path d="M6 10Q46 126 90 7" stroke="#4356dc" stroke-width="3"/><circle cx="20" cy="43" r="5" fill="#ff9655"/><circle cx="76" cy="43" r="5" fill="#ff9655"/></svg>';
+  document.querySelector('#gradeTitle').parentElement.append(art);
+  document.querySelectorAll('button[title]').forEach(b=>{if(!b.textContent.trim())b.setAttribute('aria-label',b.title)});
+</script>
 </body>
 </html>

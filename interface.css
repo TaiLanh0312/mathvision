@@ -1,0 +1,264 @@
+@font-face{font-family:Manrope;src:url(vendor/fonts/latin.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Manrope;src:url(vendor/fonts/latin-ext.woff2);font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:Manrope;src:url(vendor/fonts/vietnamese.woff2);font-weight:200 800;font-display:swap;unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+body.app-bg{--accent:#394bd9;--ink:#18213d;--quiet:#586480;--pale:#eef1ff;--line:#dfe4f0;--blue:#394bd9;background:#f4f6fb;color:var(--ink);font:500 15px/1.55 Manrope,system-ui,sans-serif}
+body.app-bg:before{display:none}
+body :is(.text-slate-400,.text-slate-500,.sheet p,.drop small){color:var(--quiet)}
+body .text-slate-900{color:var(--ink)}
+body :is(.text-blue-600,.text-blue-700){color:var(--blue)}
+body :is(h1,h2,h3){font-weight:800;letter-spacing:-.024em;text-wrap:balance}
+body :is(button,select,label[for],summary){cursor:pointer}
+body button{transition:background .16s,box-shadow .16s,transform .16s}
+body button:active:not(:disabled){transform:scale(.975)}
+body :is(input,textarea)::placeholder,#tab-exam input::placeholder{color:#68728c}
+body :is(button,summary):focus-visible{outline:3px solid #899dfa;outline-offset:2px}
+body :is(input:not([type]),input[type=text],input[type=email],input[type=password],select,textarea),#tab-exam :is(input,select,textarea){border:1px solid #d8deee;border-radius:12px;background:#f9faff;padding:12px 14px;line-height:1.6;font-size:14px;color:var(--ink);font-weight:500;box-shadow:none}
+body :is(input,select,textarea):focus,#tab-exam :is(input,select,textarea):focus{border-color:var(--blue);box-shadow:0 0 0 3px #4355d914;outline:0;background:white}
+body main .rounded-2xl.bg-white,body .sheet,#output{border-color:var(--line);border-radius:20px;box-shadow:0 4px 10px #16295604}
+body main h2{font-size:17px}
+body :is(#build3d,#studySolve,#camGrade,#latexPick,#loginSubmit,#newLesson),body #tab-exam button.primary,body #stepPlay,body .problem-chip.is-on{background:var(--blue);color:white;box-shadow:0 4px 9px #2636b01c;border:none}
+body :is(#build3d,#studySolve,#camGrade,#latexPick,#loginSubmit,#newLesson,#studyCamera,#latexPaste,#loginGuest),#tab-exam button.primary{font-weight:750;border-radius:12px;min-height:46px}
+body :is(#scanProblem,#studyCamera,#scanGradeProblem,#solveAI,#latexPaste){background:var(--pale);color:#3342b9;border-color:transparent;font-weight:750;gap:7px}
+body button:disabled{opacity:.65;cursor:progress}
+body #scanProblem{padding:8px 11px;min-height:36px}
+body #build3d{margin-top:8px}
+body #geometryProblem{height:124px}
+body #stepPlay{border-radius:50%}
+body :is(#opacity,#stepSlider){accent-color:var(--blue)}
+body :is(.quick-angle.is-on,.grade-mode.is-on,.latex-view.is-on){color:#3045c2;background:#f0f2ff;border-color:#acbaff}
+body :is(#profileBtn,#mobileMenuBtn){border:none;box-shadow:none;background:transparent}
+#avatarInitials{background:#253059;color:white;border-radius:50%;height:34px;width:34px}
+#connection{display:flex;align-items:center;gap:6px;background:#ecfaf5;font-size:11px;min-height:32px}
+#connection:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+header.glass{backdrop-filter:none;border-color:var(--line)}
+body aside.glass{background:#141e3a;backdrop-filter:none;width:254px;padding:26px 14px}
+body aside.glass .nav-icon,body aside.glass .nav-link.is-active .nav-icon{background:none;color:inherit;width:24px}
+body aside.glass .nav-link.is-active{background:#4151d5;color:white}
+body aside.glass .nav-link:hover:not(.is-active){background:#223054}
+body aside.glass .nav-link{font-weight:700;min-height:52px}
+body aside.glass .nav-sub{display:none}
+body aside.glass :is(.text-slate-400,.text-slate-500){color:#b0bfdb}
+aside .sample-item{font-size:12px;text-align:left}
+aside .sample-item>span:last-child{display:none}
+aside>div:first-child>div:first-child{background:#4758e5}
+body #pageTitle{font-size:19px}
+body main{scroll-padding-top:12px}
+body #loginModal{background:#101b3baf;overflow-y:auto;backdrop-filter:blur(5px)}
+#loginModal>div{border-radius:26px;max-width:420px;padding:0 24px 22px;border:0;box-shadow:0 22px 70px #0c17363b;margin:auto}
+.welcome{margin:0 -24px 24px;border-radius:24px 24px 0 0;background:url(orbit.svg) right -16px center/55% auto no-repeat,#3647d3;color:white;padding:25px 24px 28px}
+.welcome strong{font-size:15px;letter-spacing:-.04em;display:flex;align-items:center;gap:8px}
+.welcome strong:before{content:"";width:18px;height:18px;border:2px solid white;transform:rotate(45deg);box-shadow:inset 4px 4px #82e5f6;border-radius:5px}
+.welcome p{font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-.03em;margin-top:20px}
+.welcome+div>span{display:none}
+#loginTitle{font-size:21px}
+#loginSubtitle{margin-top:4px;font-size:13px}
+#loginModal label{font-size:13px;font-weight:700}
+#loginGuest{color:#3342b9;background:#f0f2ff;margin-top:10px}
+#loginModal #loginSubmit+div:not(:has(button:not(.hidden))){display:none}
+body #tab-studio>div{gap:16px;align-items:start}
+#tab-studio>div>div{min-width:0;width:100%}
+#tab-studio>div>div>div{min-width:0}
+body #viewport3d{display:block;aspect-ratio:1.18;overflow:hidden}
+#viewport3d canvas{position:absolute;inset:0}
+#viewport3d:has(canvas){background:#111b36}
+#tab-studio div:has(> #viewport3d)>div:first-child{background:#111b36;border:0;padding:10px 14px;color:white}
+#tab-studio div:has(> #viewport3d)>div:first-child button{color:#dce6ff;background:#ffffff12;border-radius:10px}
+#tab-studio div:has(> #viewport3d)>div:first-child>span{background:none;font-family:Manrope,sans-serif;color:#dce6ff;font-size:12px}
+#tab-studio div:has(> #viewport3d)>div:first-child>span>span:first-child{background:#72e9de}
+#tab-studio div:has(>#annotateToggle){background:white;justify-content:space-between;padding:9px 12px}
+#tab-studio div:has(>#annotateToggle) button{flex:1;background:#f3f5fc;border:none;min-height:38px;font-weight:650}
+#tab-studio #annotateToggle[aria-pressed=true]{background:#fff1ca;color:#794711}
+#tab-studio div:has(>#stepSlider)>span:first-child{display:none}
+#stepSlider{flex:1;min-width:80px}
+#stepLabel{width:100%}
+#entityList>div,#solutionList>li,#stepList>li{border:none;border-radius:12px;padding:12px}
+#entityList>div{background:#f4f6fc}
+#entityList p,#solutionList p,#stepList p{font:500 13px/1.65 Manrope,sans-serif;overflow-wrap:anywhere}
+#tab-study h2,#gradeTitle,#tab-latex h2{font-size:22px;line-height:1.35}
+body main p.uppercase{font-size:11px;letter-spacing:.11em;font-weight:800}
+#studyProblem{height:165px}
+body #studyGoogle,body #clearStudy{grid-column:span 1;font-weight:650;color:#53617c;border:none;font-size:13px;min-height:38px;box-shadow:none}
+#studyAnswer:has(#studyAnswerSteps:empty) #studyAnswerFinal:empty,#studyAnswer:has(#studyAnswerSteps:empty) div:has(>#studyFeedbackStatus){display:none}
+#studyAnswer:has(#studyAnswerSteps:empty){min-height:140px}
+body #tab-grader div:has(>#modeGraph){display:flex;width:100%;background:#eef1f9}
+#tab-grader .grade-mode,#tab-latex .latex-view{flex:1;min-height:38px;font-size:13px;color:#56607a}
+#tab-grader .grade-mode.is-on,#tab-latex .latex-view.is-on{background:white;color:#3042c9;box-shadow:0 2px 6px #16234012}
+#tab-grader div:has(>#gradeTitle){position:relative;width:100%;padding-right:95px}
+.grade-art{position:absolute;right:0;top:0}
+#tab-grader #gradeSub{font-size:13px}
+#tab-grader div:has(>#gradeProblem){display:grid;grid-template-columns:1fr auto}
+#gradeProblem{grid-column:1/-1;grid-row:2;min-width:0;width:100%}
+#tab-grader label[for=gradeProblem]{font-size:14px;font-weight:750;color:var(--ink)}
+#tab-grader #presetRow{gap:6px}
+#tab-grader #presetRow span:empty{display:none}
+#tab-grader .problem-chip{font-size:12px;padding:7px}
+#tab-grader #camStage{background-color:#111b36}
+#tab-grader #camPlaceholder p{color:#dbe6fc}
+#tab-grader #camHint{font-size:12px}
+#tab-grader #camStage+input+div{display:flex;flex-wrap:wrap}
+#tab-grader #camStage+input+div button{flex:auto;justify-content:center}
+#tab-latex #dropzone,body #tab-exam .drop{background:#f5f6ff;color:#394bd9;border:1.5px dashed #97a7e3;border-radius:14px;padding:25px 12px}
+#dropzone>div{background:#e4e8ff;color:#394bd9;box-shadow:none}
+#tab-latex span:empty.bg-emerald-50{display:none}
+body #tab-exam .exam-head{background:#253383 url(orbit.svg) no-repeat 76% center/180px auto;border-radius:20px;padding:26px}
+body #tab-exam .exam-head small{color:#d1d8ff;letter-spacing:.09em}
+body #tab-exam #preview{background:white;color:#2433a7}
+#tab-exam button{background:#f0f2fc;color:#364474}
+#tab-exam .sheet h3{font-size:18px}
+#tab-exam .sheet label{font-size:13px}
+#tab-exam .sheet .pair label{margin:4px 0}
+#tab-exam #questions button.current{background:#e6eaff;color:#273bb0}
+#tab-exam summary{color:var(--blue);font-weight:750}
+#tab-exam #deleteQ{color:#b52743;background:#fff0f3}
+@media(min-width:1280px){
+ body #tab-studio>div{grid-template-columns:minmax(247px,24%) minmax(0,1fr) minmax(255px,24%)}
+ body #tab-studio #geometryProblem{height:196px}
+ body #tab-studio .p-5{padding:16px}
+}
+@media(max-width:1279px){
+ body #tab-studio>div{display:grid;grid-template-columns:100%;gap:14px}
+ #tab-studio>div>div:first-child{display:contents}
+ #tab-studio>div>div:first-child>div:last-child{order:3}
+ #tab-studio>div>div:nth-child(2){order:2}
+ #tab-studio>div>div:last-child{order:4}
+ body #viewport3d{aspect-ratio:1.4;max-height:460px}
+}
+@media(max-width:1023px){
+ body #pageTitle{font-size:17px}
+ body #dock{border-radius:20px 20px 0 0;padding:7px 7px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px #1d2e5a0c}
+ body #dock .nav-link{color:#606e88;min-height:55px;font-size:11px;letter-spacing:-.01em;font-weight:700;display:grid;justify-items:center;align-content:center;gap:4px}
+ body #dock .nav-link.is-active{color:var(--blue);background:#ecefff}
+ body #dock .nav-link svg{height:22px;width:22px;margin:0}
+ body main .p-5,body main .p-6,#tab-exam .sheet{padding:17px}
+ body main .gap-5{gap:14px}
+ body main .mb-5{margin-bottom:14px}
+ body #tab-exam .exam-head{background-position:right -7px center;background-size:38%;padding:20px}
+ body #tab-exam .exam-head h2{font-size:21px;line-height:1.4;margin:4px 0}
+ #tab-exam #preview{min-height:39px}
+ body #tab-exam .exam-head>div{width:100%}
+ body #studyAnswer{min-height:0}
+ body #tab-grader #camGrade{width:100%}
+ #tab-studio .quick-angle{flex:1}
+ #tab-studio div:has(>.quick-angle)>span{display:none}
+ #tab-studio div:has(>.quick-angle)>div{width:100%}
+ #tab-studio div:has(>.quick-angle)>div button{flex:1;justify-content:center}
+ body #tab-studio #geometryProblem{font-size:14px}
+ #profileMenu{right:0}
+ header.glass{padding-top:env(safe-area-inset-top);height:calc(62px + env(safe-area-inset-top))}
+ body main.scroll-slim{height:calc(100dvh - 62px - env(safe-area-inset-top))!important}
+}
+@media(max-width:360px){
+ body #pageTitle{font-size:14px}
+ #connection{font-size:10px;padding:4px}
+ #profileBtn svg{display:none}
+ .grade-art{display:none}
+ #tab-grader div:has(>#gradeTitle){padding:0}
+ .welcome p{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){body button{transition:none}}
+@media print{body.app-bg{background:white;color:black}body main.scroll-slim{height:auto!important}#output{border:none;box-shadow:none}}
+
+#axesToggle[aria-pressed=true]{background:#3a4e81!important;color:#bcf7ff!important}
+#tab-studio div:has(>#annotateToggle)>span{display:none}
+#tab-studio div:has(>#annotateToggle)>button{white-space:nowrap}
+body main #viewport3d{touch-action:none}
+body main #studyAnswerTitle{font-size:18px}
+#studyAnswerSteps>div{padding:10px 0;line-height:1.75}
+#studyAnswerSteps>div>div:first-child{color:#3443b4;font-size:15px}
+#studyAnswerFinal:not(:empty){padding:14px;background:#e5f7f2;color:#124e48;border-radius:14px;border:none;font-weight:700}
+#studyAnswer .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px}
+#studyAnswer:has(#studyAnswerSteps:empty) #studyAnswerNotes:empty{display:none}
+body:not([data-tool=studio]) header :is(#newLesson,#saveLesson){display:none}
+body #tab-grader .mb-5{margin-bottom:14px}
+#examJump{display:none}
+body #tab-exam #preview{border-radius:12px}
+@media(max-width:1023px){
+ #tab-studio div:has(>#annotateToggle)>span{display:block;width:100%;text-align:center}
+ body main #tab-grader .mb-5{padding:14px 16px}
+ #tab-grader div:has(>#modeGraph){margin-top:10px}
+ #tab-grader div:has(>#gradeProblem){margin-top:6px}
+ #tab-grader button#camGrade{min-height:43px}
+ #tab-grader div:has(>#camGrade){padding:10px}
+ #tab-grader .grade-art{width:80px}
+ #gradeSub{line-height:1.4}
+ #tab-grader div:has(>#gradeTitle){padding-right:80px}
+ #camStage{aspect-ratio:1.98}
+ body #tab-exam .exam-head{margin-bottom:8px}
+ body #tab-exam:has(.exam-grid:not([hidden])) #examJump{display:flex;position:sticky;top:-12px;z-index:3;padding:8px 0 12px;gap:4px;background:#f4f6fb}
+ body #tab-exam #examJump button{flex:1;white-space:nowrap;min-height:39px;border-radius:11px;padding:6px 3px;background:#fff;color:#485577;font-size:12px;border:1px solid #dfe4f0}
+ body #tab-exam #examJump button[aria-current=location]{background:#394bd9;color:white;border-color:#394bd9}
+ #tab-exam .sheet{scroll-margin-top:53px}
+ body #tab-exam #examView>.tools{position:sticky;top:-12px;padding:9px 0;background:#f4f6fb;z-index:3;gap:4px}
+ body #tab-exam #examView>.tools button{padding:9px 6px;flex:auto;font-size:12px}
+ #tab-exam #paper{margin:auto}
+}
+@media(max-width:360px){#tab-grader div:has(>#gradeTitle){padding-right:0}}
+@media print{#examJump{display:none!important}}
+
+.mathKeys{display:flex;gap:4px;overflow-x:auto;margin:5px 0 6px;padding:3px 0;scrollbar-width:thin}
+.mathKeys button{flex:1;min-width:30px;min-height:34px;font:600 16px/1 system-ui,sans-serif;color:#3b4980;background:#eff2fc;border-radius:8px}
+.mathKeys button:hover{background:#dce2ff}
+#tab-studio .mathKeys{display:flex}
+#tab-study .mathKeys{margin-bottom:15px}
+#tab-grader .grade-art{width:82px;overflow:hidden}
+.grade-art svg{width:100%}
+body main #tab-grader div:has(>#gradeTitle){padding-right:96px}
+#tab-exam #examView #output{color:#18213d}
+#tab-exam .sheet:has(#qText) img{background:white}
+#tab-exam #examJump button{min-width:0}
+@media(max-width:360px){
+body main #tab-grader div:has(>#gradeTitle){padding-right:0}
+body #tab-exam #examJump button{font-size:11px}
+.mathKeys button{min-width:27px}
+}
+@media(min-width:1024px){
+ #tab-studio .mathKeys{display:flex;flex-wrap:wrap}
+ #tab-studio div:has(>#annotateToggle)>span{display:none}
+ #tab-studio>div>div:nth-child(2)>div:last-child>span{display:none}
+}
+
+body main .tab-panel.is-active>*{animation-duration:.18s;animation-delay:0s}
+#tab-studio div:has(>#annotateToggle)>span{display:none}
+#tab-studio div:has(>#annotateToggle){gap:7px}
+#loginModal input{width:100%}
+body #mobileMenuBtn{height:42px;width:34px}
+body #profileBtn{min-height:42px}
+body #gradeProblem{font-size:15px}
+body #profileMenu button{min-height:43px}
+body #connection{max-width:128px;text-align:left}
+#tab-study #studyAnswerStatus{line-height:1.6;font-size:13px}
+.mathKeys{scrollbar-width:none}
+body .grade-art{pointer-events:none}
+body #tab-studio #stepLabel{font-size:13px}
+body #tab-studio #stepSlider{height:8px}
+body :is(#view-full,#view-reset,#axesToggle,#stepPrev,#stepNext,#stepPlay){width:36px;height:36px}
+@media(max-width:1023px){
+ #tab-studio div:has(>#annotateToggle){padding:9px}
+ #tab-studio #build3d{margin-top:3px}
+ #tab-studio #geometryProblem{height:115px}
+ #tab-studio .mathKeys{margin-bottom:4px}
+ #tab-studio #viewport3d{aspect-ratio:1.48}
+ #tab-studio #stepLabel{order:-1}
+ body #connection{max-width:98px}
+ body main :is(textarea,input,select){scroll-margin:75px 0 120px}
+}
+@media(max-width:360px){
+ #tab-studio #viewport3d{aspect-ratio:1.28}
+ body #connection{max-width:78px}
+ body #tab-studio #geometryProblem{height:132px}
+ body .mathKeys button{min-height:36px}
+}
+
+#connection[data-state=warning]{background:#fff1db}
+#connection[data-state=waiting]{background:#e7f1ff}
+body #tab-studio #geometryProblem,body #studyProblem{font-size:15px}
+body #tab-studio #geometryProblem{min-height:126px}
+@media(max-width:360px){body #tab-studio #geometryProblem{min-height:152px}}
+@media(pointer:coarse){body :is(#view-full,#view-reset,#axesToggle,#stepPrev,#stepNext,#stepPlay){width:40px;height:40px}}
+@media(max-height:470px) and (max-width:1023px){
+ body #dock{padding:3px 4px calc(3px + env(safe-area-inset-bottom))}
+ body #dock .nav-link{min-height:38px;display:flex;align-items:center;justify-content:center;gap:6px}
+ body #dock .nav-link svg{width:18px;height:18px}
+ body:has(main :is(input,textarea):focus) #dock{display:none}
+ #loginModal{align-items:flex-start}
+}

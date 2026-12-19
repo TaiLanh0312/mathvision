@@ -13,6 +13,46 @@
     ? 'https://mathvision-igrb.onrender.com' : '';
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const themeButton = $('#switchTheme');
+  function applyTheme(dark) {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    $('meta[name="theme-color"]').content = dark ? '#151d33' : '#ffffff';
+    themeButton.setAttribute('aria-pressed', String(dark));
+    themeButton.querySelector('span').textContent = dark ? 'Giao diện sáng' : 'Giao diện tối';
+  }
+  applyTheme(document.documentElement.dataset.theme === 'dark');
+  themeButton.onclick = () => {
+    applyTheme(document.documentElement.dataset.theme !== 'dark');
+    try { localStorage.setItem('mvTheme',document.documentElement.dataset.theme); } catch {}
+  };
+
+  function mathKeys(field, keys) {
+    const row = document.createElement('div');
+    row.className = 'mathKeys';
+    row.setAttribute('role','group');
+    row.setAttribute('aria-label','Ký hiệu toán học');
+    keys.forEach(key => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = key;
+      button.onpointerdown = e => e.preventDefault();
+      button.onclick = () => {
+        const pos = field.selectionStart;
+        const paired = key === '√' || key === '( )';
+        const selected = field.value.slice(pos,field.selectionEnd);
+        const value = paired ? (key === '√' ? '√' : '') + '(' + selected + ')' : key;
+        field.setRangeText(value,pos,field.selectionEnd,'end');
+        field.focus({preventScroll:true});
+        if(paired&&!selected)field.setSelectionRange(pos+value.length-1,pos+value.length-1);
+        field.dispatchEvent(new Event('input',{bubbles:true}));
+      };
+      row.append(button);
+    });
+    field.after(row);
+  }
+  mathKeys($('#studyProblem'), ['²','³','√','π','≤','≥','→','∞','( )']);
+  mathKeys($('#geometryProblem'), ['⊥','//','√','²','³','∠','°','′','( )']);
+
   /* ---------- Tab routing ---------- */
   const TABS = {
     exam: { title: 'Tạo đề', sub: 'Ngân hàng câu hỏi và đề kiểm tra' },
@@ -26,7 +66,7 @@
     },
     grader: {
       title: 'Chấm bài',
-      sub: 'Chấm đồ thị & bài giải tự luận mọi dạng bằng AI Vision',
+      sub: 'Đối chiếu bài làm và xem nhận xét từng bước',
     },
     latex: {
       title: 'Ảnh sang LaTeX',
@@ -50,21 +90,10 @@
 
     panels.forEach((p) => p.classList.remove('is-active'));
     const panel = $(`#tab-${tab}`);
-    if (panel) {
-      // Re-trigger entrance animation on switch.
-      panel.classList.add('is-active');
-      if (!prefersReducedMotion) {
-        panel.querySelectorAll(':scope > *').forEach((child, i) => {
-          child.style.animation = 'none';
-          // Force reflow so the animation restarts.
-          void child.offsetWidth;
-          child.style.animation = '';
-          child.style.animationDelay = `${Math.min(i * 40, 160)}ms`;
-        });
-      }
-    }
+    if (panel) panel.classList.add('is-active');
 
-    document.querySelector('main').scrollTop = 0;
+    document.querySelector('main').scrollTo({top:0,behavior:'instant'});
+    document.body.dataset.tool = tab;
     pageTitle.textContent = TABS[tab].title;
     pageSub.textContent = TABS[tab].sub;
     window.dispatchEvent(new CustomEvent('mathvision:tab', { detail: tab }));
@@ -89,6 +118,7 @@
   const menuBtn = $('#mobileMenuBtn');
 
   function openMobileSidebar() {
+    menuBtn.setAttribute('aria-expanded','true');
     sidebar.classList.remove('hidden');
     sidebar.classList.add('flex', 'fixed', 'left-0', 'top-0');
     sidebar.style.zIndex = 'var(--z-modal)'; // above the backdrop
@@ -96,6 +126,7 @@
   }
   function closeMobileSidebar() {
     if (window.innerWidth >= 1024) return; // lg: sidebar is permanent
+    menuBtn.setAttribute('aria-expanded','false');
     sidebar.classList.add('hidden');
     sidebar.classList.remove('fixed', 'left-0', 'top-0');
     sidebar.style.zIndex = '';
@@ -218,7 +249,7 @@
       target.dispatchEvent(new Event('input', { bubbles: true }));
       target.focus();
     } catch (e) {
-      alert('Quét ảnh lỗi: ' + e.message + '\n(Cần kết nối mạng và cấu hình GEMINI_API_KEY trên máy chủ.)');
+      alert('Quét ảnh lỗi: ' + e.message);
     } finally {
       if (btn) { btn.disabled = false; btn.innerHTML = orig; }
     }
@@ -246,7 +277,7 @@
       return;
     }
     const original = btn.innerHTML;
-    btn.disabled = true; btn.textContent = 'Đang mở Google Scanner…';
+    btn.disabled = true; btn.textContent = 'Đang mở máy quét…';
     try {
       const result = await scanner.scan();
       if (!result.cancelled && result.images?.length) {
@@ -254,7 +285,7 @@
         await ocrImagesToField(result.images, targetSel, null);
       }
     } catch (e) {
-      alert('Google Scanner lỗi: ' + e.message);
+      alert('Không mở được máy quét. ' + e.message);
     } finally {
       btn.disabled = false; btn.innerHTML = original;
     }
@@ -308,6 +339,9 @@
 
   function renderStudyAnswer(result) {
     currentStudyResult = result;
+    if (innerWidth < 1024 && studyPanel.closest('.is-active')) {
+      requestAnimationFrame(() => studyPanel.closest('.is-active') && studyPanel.scrollIntoView({block:'start', behavior:prefersReducedMotion?'instant':'smooth'}));
+    }
     studyFeedbackRating = '';
     studyPanel.classList.remove('hidden');
     $('#studyAnswerTitle').textContent = result.title || `Lời giải — ${result.subject || 'Môn học'}`;
@@ -466,7 +500,7 @@
       studyImageFile?.click();
       return;
     }
-    const oldText = studyCameraBtn.textContent;
+    const oldText = studyCameraBtn.innerHTML;
     studyCameraBtn.disabled = true;
     studyCameraBtn.textContent = 'Đang mở máy quét…';
     try {
@@ -479,7 +513,7 @@
       alert('Không quét được ảnh: ' + error.message);
     } finally {
       studyCameraBtn.disabled = false;
-      studyCameraBtn.textContent = oldText;
+      studyCameraBtn.innerHTML = oldText;
     }
   });
   studyImageFile?.addEventListener('change', async () => {
@@ -601,8 +635,18 @@
 
   /* --- Modal đăng nhập --- */
   const loginModal = $('#loginModal');
-  const openModal = (m) => m && (m.classList.remove('hidden'), m.classList.add('flex'));
-  const hideModal = (m) => m && (m.classList.add('hidden'), m.classList.remove('flex'));
+  const openModal = m => {
+    if(!m)return;
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+    document.querySelector('body > div:first-child').inert = true;
+  };
+  const hideModal = m => {
+    if(!m)return;
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+    document.querySelector('body > div:first-child').inert = !!document.querySelector('[aria-modal=true]:not(.hidden)');
+  };
   const show = (el, on) => el && el.classList.toggle('hidden', !on);
   const showErr = (msg) => { const e = $('#loginError'); if (e) { e.textContent = msg || ''; e.classList.toggle('hidden', !msg); } };
   let authMode = 'signin';              // 'signin' | 'signup' (chỉ ở chế độ đám mây)
@@ -628,12 +672,12 @@
       const cur = getLocalProfile() || {};
       if ($('#loginName')) $('#loginName').value = cur.name && cur.name !== 'Khách' ? cur.name : '';
       if ($('#loginSchool')) $('#loginSchool').value = cur.school || '';
-      $('#loginTitle') && ($('#loginTitle').textContent = 'Đăng nhập');
-      $('#loginSubtitle') && ($('#loginSubtitle').textContent = 'Hồ sơ lưu trên thiết bị này.');
+      $('#loginTitle') && ($('#loginTitle').textContent = 'Hồ sơ của bạn');
+      $('#loginSubtitle') && ($('#loginSubtitle').textContent = 'Tên và trường được lưu trên thiết bị này.');
       $('#loginSubmit') && ($('#loginSubmit').textContent = 'Vào ứng dụng');
     }
   }
-  function showLogin() { renderLoginMode(); openModal(loginModal); setTimeout(() => (cloud ? $('#loginEmail') : $('#loginName'))?.focus(), 50); }
+  function showLogin() { renderLoginMode(); openModal(loginModal); if (innerWidth >= 1024) setTimeout(() => (cloud ? $('#loginEmail') : $('#loginName'))?.focus(), 50); }
 
   function doLocalLogin(name, school) {
     const p = { name: (name || '').trim() || 'Khách', school: (school || '').trim() };
