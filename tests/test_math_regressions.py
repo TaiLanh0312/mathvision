@@ -146,6 +146,28 @@ class GeometryValidationRegressions(unittest.TestCase):
             self.assertIn("64√17/289", response.json()["answer"])
 
 
+class AiResponseTests(unittest.TestCase):
+    def test_quota(self):
+        with patch("main.ocr_problem", side_effect=Exception("RESOURCE_EXHAUSTED retry in 12.5s")):
+            response = TestClient(app).post("/api/ocr", json={"image":"fixture"})
+            self.assertEqual(response.status_code, 429)
+            self.assertEqual(response.headers["retry-after"], "13")
+
+    def test_labels_do_not_discard_valid_solution(self):
+        step = {"title":"Pythagore", "body":"BC = 5", "draw":{"labels":{"A":"left"}, "segments":[["A","B"]]}}
+        result = {"solution":[step], "answer":"5"}
+        with patch("main.solve_detailed", return_value=result), patch("main.verify_detailed", return_value={**result,"status":"verified","issues":[]}):
+            response = TestClient(app).post("/api/geometry/solve",json={"problem":"Tính BC", "points":{"A":[0,0,0],"B":[3,0,0]}})
+            self.assertEqual(response.json()["answer"], "5")
+            self.assertTrue(response.json()["solution"][0]["draw"]["segments"])
+
+    def test_bad_review_does_not_claim_verification(self):
+        result = {"solution":[{"title":"Tính", "body":"BC = 5"}], "answer":"5"}
+        with patch("main.solve_detailed", return_value=result), patch("main.verify_detailed", return_value={"status":"verified"}):
+            response = TestClient(app).post("/api/geometry/solve",json={"problem":"Tính BC"})
+            self.assertEqual(response.json()["status"],"uncertain")
+
+
 class LatexJsonRegressions(unittest.TestCase):
     def test_unescaped_latex_commands(self):
         for command in [r"\frac{1}{2}", r"\bar{x}", r"\theta", r"\neq", r"\rho", r"\dfrac{1}{2}"]:

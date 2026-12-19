@@ -16,7 +16,7 @@
       try { data = JSON.parse(raw); } catch {}
       const msg = String(data?.error || '');
       if (res.status === 429 || /RESOURCE_EXHAUSTED|quota|429/.test(msg))
-        throw Error('AI đã chạm giới hạn sử dụng. Hãy thử lại sau vài phút.');
+        throw Error('AI đã chạm giới hạn sử dụng. Hãy thử lại sau ' + (Number(data?.retry_after) || 60) + ' giây.');
       if ([502,503,504].includes(res.status) && !data)
         throw Error('Máy chủ tạm bận. Hãy thử lại sau ít phút.');
       if (!data) throw Error('Máy chủ trả về dữ liệu không đọc được. Hãy thử lại.');

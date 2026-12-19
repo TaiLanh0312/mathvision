@@ -12,6 +12,7 @@ Run:
 Then open http://localhost:8000
 """
 import os
+import re
 import mimetypes
 from pathlib import Path
 
@@ -106,6 +107,38 @@ def _remove_solution_drawings(result: dict | None) -> dict | None:
     return cleaned
 
 
+def _api_error(exc):
+    message = str(exc)
+    code = getattr(exc, "code", None)
+    if code == 429 or "RESOURCE_EXHAUSTED" in message:
+        delay = re.search(r"(?:retry in |retryDelay['\"]?:\s*['\"])([0-9.]+)s", message, re.I)
+        seconds = int(float(delay[1])) + 1 if delay else 60
+        return JSONResponse({"error": "AI đã chạm hạn mức. Hãy thử lại sau.",
+                             "retry_after": seconds}, status_code=429,
+                            headers={"Retry-After": str(seconds)})
+    if code in (502, 503, 504) or isinstance(exc, TimeoutError):
+        return JSONResponse({"error": "Dịch vụ AI đang bận. Hãy thử lại sau."}, status_code=503)
+    return JSONResponse({"error": "Không xử lý được yêu cầu AI.", "type": type(exc).__name__}, status_code=500)
+
+
+def _clean_drawings(result, points, problem, reviewed=False):
+    """Discard optional broken labels first, then drawings, never skip content checks."""
+    validate = lambda obj: validate_solution_spec(obj, points, require_status=reviewed, problem=problem)
+    errors = validate(result)
+    if not errors or not isinstance(result, dict) or not isinstance(result.get("solution"), list):
+        return result, errors
+    for step in result["solution"]:
+        if isinstance(step, dict) and isinstance(step.get("draw"), dict):
+            step["draw"].pop("labels", None)
+    if not validate(result):
+        return result, []
+    text = _remove_solution_drawings(result)
+    if not validate(text):
+        text["issues"] = [*text.get("issues", []), "Đã bỏ hình vẽ phụ không khớp tọa độ."]
+        return text, []
+    return result, errors
+
+
 @app.get("/api/health")
 async def health():
     return {"ok": True, "gemini": is_configured(), "version": "1.1",
@@ -140,7 +173,7 @@ def parse(req: ParseRequest):
         spec["source"] = "gemini"
         return spec
     except Exception as exc:  # surface a clean error to the frontend
-        return JSONResponse({"error": f"{type(exc).__name__}: {exc}"}, status_code=500)
+        return _api_error(exc)
 
 
 @app.post("/api/graph/grade")
@@ -156,7 +189,7 @@ def grade(req: GradeRequest):
             result["source"] = "gemini"
         return result
     except Exception as exc:
-        return JSONResponse({"error": f"{type(exc).__name__}: {exc}"}, status_code=500)
+        return _api_error(exc)
 
 
 @app.post("/api/solution/grade")
@@ -172,7 +205,7 @@ def grade_sol(req: GradeRequest):
             result["source"] = "gemini"
         return result
     except Exception as exc:
-        return JSONResponse({"error": f"{type(exc).__name__}: {exc}"}, status_code=500)
+        return _api_error(exc)
 
 
 @app.post("/api/ocr")
@@ -191,7 +224,7 @@ def ocr(req: OcrRequest):
             result["source"] = "gemini"
         return result
     except Exception as exc:
-        return JSONResponse({"error": f"{type(exc).__name__}: {exc}"}, status_code=500)
+        return _api_error(exc)
 
 
 @app.post("/api/geometry/solve")
@@ -216,7 +249,7 @@ def solve(req: SolveRequest):
             return JSONResponse({"error": "Chưa cấu hình Gemini; không có lời giải mẫu thay cho đề này."}, status_code=503)
         if req.text_only:
             result = _remove_solution_drawings(result)
-        errors = validate_solution_spec(result, points, problem=problem)
+        result, errors = _clean_drawings(result, points, problem)
         if errors:
             repaired = repair_detailed_solution(problem, points, constraints, result, errors)
             if repaired is not None:
@@ -224,7 +257,7 @@ def solve(req: SolveRequest):
                 if req.text_only:
                     repaired = _remove_solution_drawings(repaired)
                     result = repaired
-                errors = validate_solution_spec(result, points, problem=problem)
+                result, errors = _clean_drawings(result, points, problem)
         if errors:
             return JSONResponse({"error": "Lời giải AI còn thiếu hoặc sai cấu trúc sau khi tự sửa.", "details": errors}, status_code=422)
         review_error = None
@@ -232,7 +265,8 @@ def solve(req: SolveRequest):
             reviewed = verify_detailed(problem, points, constraints, result)
         except Exception as exc:
             reviewed = None
-            review_error = f"AI kiểm tra độc lập gặp lỗi: {type(exc).__name__}: {exc}"
+            review_error = ("AI đã chạm hạn mức khi kiểm tra. Lời giải chưa được xác minh."
+                            if getattr(exc, "code", None) == 429 else "Lượt kiểm tra AI bị gián đoạn. Lời giải chưa được xác minh.")
         if reviewed is None:
             # Preserve the valid first-pass solution. A failed second call means
             # it is unverified, not that the already generated solution vanished.
@@ -241,14 +275,15 @@ def solve(req: SolveRequest):
             reviewed["issues"] = [review_error or "AI kiểm tra độc lập không phản hồi; lời giải chưa được xác nhận."]
         if req.text_only:
             reviewed = _remove_solution_drawings(reviewed)
-        errors = validate_solution_spec(reviewed, points, require_status=True, problem=problem)
+        reviewed, errors = _clean_drawings(reviewed, points, problem, reviewed=True)
         if errors:
-            return JSONResponse({"error": "Lời giải sau kiểm tra có cấu trúc không hợp lệ.", "details": errors}, status_code=422)
+            review_error = "Lượt kiểm tra AI sai định dạng. Chỉ hiển thị lời giải nháp chưa xác minh."
+            reviewed = {**result, "status": "uncertain", "issues": [review_error]}
         reviewed["source"] = ("gemini-independent-review" if reviewed.get("status") != "uncertain"
                                or not review_error else "gemini-unverified")
         return reviewed
     except Exception as exc:
-        return JSONResponse({"error": f"{type(exc).__name__}: {exc}"}, status_code=500)
+        return _api_error(exc)
 
 
 @app.post("/api/study/solve")
@@ -282,7 +317,7 @@ def solve_study(req: StudySolveRequest):
             return JSONResponse({"error": "AI trả về lời giải sai định dạng. Hãy thử lại."}, status_code=502)
         return result
     except Exception as exc:
-        return JSONResponse({"error": f"{type(exc).__name__}: {exc}"}, status_code=500)
+        return _api_error(exc)
 
 
 @app.post("/api/latex/ocr")
@@ -297,7 +332,7 @@ def latex_ocr(req: OcrRequest):
             result["source"] = "gemini"
         return result
     except Exception as exc:
-        return JSONResponse({"error": f"{type(exc).__name__}: {exc}"}, status_code=500)
+        return _api_error(exc)
 
 
 # Static frontend LAST so API routes take precedence.
